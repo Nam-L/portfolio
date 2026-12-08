@@ -1,7 +1,7 @@
 ---
 // The command menu, laid out like FF7's main menu: on the right on wide screens, with the
-// hand cursor on the current screen. On phones it folds into a top bar with a Menu button,
-// except on the main menu screen, where it is shown open.
+// hand cursor on the current screen. On phones it folds behind a Menu button in the top bar;
+// on the main menu screen it starts open.
 import Icon from './Icon.astro';
 import { cv, location, status } from '../data/site.js';
 const links = [['/projects/', 'Projects'], ['/about/', 'About'], ['/experience/', 'Experience'], ['/contact/', 'Contact']];
@@ -11,10 +11,10 @@ const home = path === '/';
 <header id="nav-bar" class="sticky top-2 z-50 my-2 lg:top-auto lg:col-start-2 lg:row-start-1 lg:my-0 lg:grid lg:content-start lg:gap-3 lg:self-start">
   <div class="mako-window mako-window--compact flex h-14 items-center gap-2 !pl-4">
     <a href="/" class="menu-text mr-auto whitespace-nowrap hover:text-accent" aria-label="Nam Le, main menu">Nam Le</a>
-    {!home && <button id="nav-toggle" class="mako-button mako-button--sm btn !min-h-10 !text-[1.4rem] lg:hidden" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">Menu</button>}
+    <button id="nav-toggle" class="mako-button mako-button--sm btn !min-h-10 !text-[1.4rem] lg:hidden" type="button" aria-expanded={String(home)} aria-controls="site-nav" aria-label={home ? 'Close menu' : 'Open menu'}><Icon name="menu" class="size-5" />Menu</button>
   </div>
   <nav id="site-nav" aria-label="Main menu"
-    class:list={['mako-window py-3 !pl-12 lg:static lg:mt-0 lg:block', home ? 'mt-2' : 'absolute inset-x-0 top-full mt-2 hidden [&.open]:block']}>
+    class:list={['mako-window mt-2 hidden py-3 !pl-12 [&.open]:block lg:static lg:mt-0 lg:block', home ? 'open' : 'absolute inset-x-0 top-full']}>
     <ul class="mako-list menu-text" data-arrow-nav>
       {links.map(([href, label]) => {
         const here = path.startsWith(href);
@@ -23,6 +23,9 @@ const home = path === '/';
       <li><a class="mako-list-item" href={cv} download>CV<Icon name="download" class="size-5 text-accent" /></a></li>
       <li><button id="colour-btn" type="button" class="mako-list-item w-full !pr-0 !text-[1.3rem]" aria-label="Change window colour">
         <span class="text-accent">Colour</span><span id="colour-name" class="ml-auto">Classic</span>
+      </button></li>
+      <li><button id="crt-btn" type="button" class="mako-list-item w-full !pr-0 !text-[1.3rem]" aria-pressed="false">
+        <span class="text-accent">CRT</span><span id="crt-state" class="ml-auto">Off</span>
       </button></li>
     </ul>
   </nav>
@@ -49,16 +52,30 @@ const home = path === '/';
   });
   showColour();
 
-  // Phone menu (not on the main menu screen, where it is always open)
-  if (toggle) {
-    const setOpen = open => {
-      nav.classList.toggle('open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    };
-    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && nav.classList.contains('open')) { e.preventDefault(); setOpen(false); toggle.focus(); }
-    });
-  }
+  // Config: CRT filter (scanlines and a curved-glass vignette, as on the TVs FF7 was made for)
+  const crtBtn = document.getElementById('crt-btn');
+  const showCrt = () => {
+    const on = html.hasAttribute('data-crt');
+    crtBtn.setAttribute('aria-pressed', String(on));
+    document.getElementById('crt-state').textContent = on ? 'On' : 'Off';
+  };
+  crtBtn.addEventListener('click', () => {
+    html.toggleAttribute('data-crt');
+    try { localStorage.setItem('crt', html.hasAttribute('data-crt') ? 'on' : 'off'); } catch { /* storage blocked */ }
+    showCrt();
+  });
+  showCrt();
+
+  // Phone menu: the Menu button shows and hides it. It starts open on the main menu screen.
+  const floating = !nav.classList.contains('open');
+  const setOpen = open => {
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  document.addEventListener('keydown', e => {
+    // Escape closes the menu where it floats over the screen; on the main menu it is part of the screen
+    if (e.key === 'Escape' && floating && nav.classList.contains('open')) { e.preventDefault(); setOpen(false); toggle.focus(); }
+  });
 </script>

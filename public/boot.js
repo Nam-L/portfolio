@@ -8,6 +8,9 @@
   try { colour = localStorage.getItem('window-colour'); } catch (e) { /* storage blocked */ }
   if (colour && colour !== 'classic') html.setAttribute('data-mako-theme', colour);
 
+  // CRT filter, also from the menu's Config options. Off unless the visitor turned it on.
+  try { if (localStorage.getItem('crt') === 'on') html.setAttribute('data-crt', ''); } catch (e) { /* storage blocked */ }
+
   // Minimum width: the layout never gets narrower than MIN_WIDTH. In a window
   // narrower than that, the whole page is scaled down to fit instead, so the
   // header and content keep their 320px layout rather than squashing or

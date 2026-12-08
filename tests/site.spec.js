@@ -220,21 +220,39 @@ test('menu never overlaps the page at any width', async ({ page }) => {
   }
 });
 
-test('phone menu: open on the main menu screen, a Menu button elsewhere', async ({ page }) => {
+test('phone menu: a Menu button on every screen, open to start with on the main menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./');
-  await expect(page.locator('#site-nav')).toBeVisible();
-  await expect(page.locator('#nav-toggle')).toHaveCount(0);
-  await page.goto('./about/');
   const nav = page.locator('#site-nav');
-  await expect(nav).toBeHidden();
-  await page.locator('#nav-toggle').click();
+  const toggle = page.locator('#nav-toggle');
   await expect(nav).toBeVisible();
-  await expect(page.locator('#nav-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(nav).toBeHidden();
+  await page.goto('./about/');
+  await expect(nav).toBeHidden();
+  await toggle.click();
+  await expect(nav).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape'); // closes the menu, stays on the screen
   await expect(nav).toBeHidden();
   await expect(page).toHaveURL(/\/about\/$/);
-  await page.locator('#nav-toggle').click();
+  await toggle.click();
   await nav.locator('a[href="/contact/"]').click();
   await expect(page).toHaveURL(/\/contact\/$/);
+});
+
+test('CRT filter toggles and is remembered across screens', async ({ page }) => {
+  await page.goto('./');
+  const html = page.locator('html');
+  await expect(html).not.toHaveAttribute('data-crt');
+  await page.locator('#crt-btn').click();
+  await expect(html).toHaveAttribute('data-crt', '');
+  await expect(page.locator('#crt-btn')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('./projects/');
+  await expect(html).toHaveAttribute('data-crt', '');
+  await expect(page.locator('#crt-state')).toHaveText('On');
+  // The overlay must not swallow clicks
+  await page.locator('.project-item').first().click();
+  await expect(page).toHaveURL(/\/projects\/.+\/$/);
 });
