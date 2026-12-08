@@ -1,0 +1,68 @@
+---
+// Experience screen: a list of jobs and the degree on the left, the one under the cursor on the right.
+// It's a vertical tab list, so arrow keys move between entries.
+import Screen from '../layouts/Screen.astro';
+import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
+import { cv, experience, education as edu } from '../data/site.js';
+const entries = [
+  ...experience.map(job => ({ title: job.role, sub: job.company, dates: job.dates })),
+  { title: edu.degree, sub: edu.school, dates: edu.dates }
+];
+---
+<Screen title="Experience — Nam Le" description="Nam Le's work experience in test automation and CI/CD, and a First Class games design degree." back="/">
+  <Section title="Experience" help="Where I've worked and studied. The full CV has the details." back="/"
+    class="grid auto-rows-max content-start gap-4 lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:grid-rows-[minmax(0,1fr)]">
+    <a slot="action" class="mako-button btn" href={cv} download><Icon name="download" class="size-5" />Full CV</a>
+    <div class="mako-window self-start py-3 !pl-12 lg:max-h-full lg:overflow-y-auto">
+      <div class="mako-list grid gap-1" role="tablist" aria-orientation="vertical" aria-label="Experience and education" data-arrow-nav>
+        {entries.map((e, i) => (
+          <button type="button" role="tab" id={`tab-${i}`} aria-controls={`entry-${i}`} aria-selected={String(i === 0)} tabindex={i === 0 ? 0 : -1}
+            class="xp-tab mako-list-item !items-start !py-1.5" data-selected={i === 0 ? '' : undefined}>
+            <span class="grid min-w-0 gap-1">
+              <span class="menu-text !text-[1.5rem]">{e.title}</span>
+              <span class="font-sans text-sm text-fg-3 [text-shadow:1px_1px_0_#000]">{e.sub} · {e.dates}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+    {experience.map((job, i) => (
+      <article id={`entry-${i}`} role="tabpanel" aria-labelledby={`tab-${i}`} class="mako-window win grid auto-rows-max content-start gap-1 lg:overflow-y-auto" hidden={i > 0}>
+        <p class="label !mb-0 !text-fg-3">{job.dates}</p>
+        <h2 class="menu-text !text-[1.8rem]">{job.role}</h2>
+        <p class="mb-3 font-medium text-accent">{job.company}</p>
+        <ul class="bullets">{job.points.map(point => <li>{point}</li>)}</ul>
+      </article>
+    ))}
+    <article id={`entry-${experience.length}`} role="tabpanel" aria-labelledby={`tab-${experience.length}`} class="mako-window win grid auto-rows-max content-start lg:overflow-y-auto" hidden>
+      <p class="label !mb-0 !text-fg-3">{edu.dates}</p>
+      <h2 class="menu-text mt-1 !text-[1.8rem]">{edu.degree}</h2>
+      <p class="mb-2.5 font-medium text-accent">{edu.school}</p>
+      <p class="tag mako-badge mako-badge--yellow justify-self-start">{edu.grade}</p>
+      <p class="my-4 text-fg-2">{edu.note}</p>
+      <p class="label">Modules</p>
+      <ul class="flex flex-wrap gap-1.5">{edu.modules.map(m => <li class="tag mako-badge">{m}</li>)}</ul>
+    </article>
+  </Section>
+</Screen>
+
+<script>
+  // Moving the cursor onto an entry (click or arrow keys) shows it
+  const tabs = [...document.querySelectorAll('.xp-tab')];
+  const select = tab => tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    t.toggleAttribute('data-selected', on);
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach(t => {
+    t.addEventListener('click', () => {
+      select(t);
+      // On phones the entry is below the list: bring it into view
+      if (matchMedia('(width < 56.25rem)').matches) document.getElementById(t.getAttribute('aria-controls')).scrollIntoView({ block: 'start' });
+    });
+    t.addEventListener('focus', () => select(t));
+  });
+</script>

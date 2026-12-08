@@ -1,0 +1,81 @@
+---
+// Projects screen, like FF7's Item screen: a list on the left, and a preview of the
+// project under the cursor on the right. Choosing one opens its breakdown screen.
+import { getCollection } from 'astro:content';
+import Screen from '../../layouts/Screen.astro';
+import Section from '../../components/Section.astro';
+import { showreel } from '../../data/site.js';
+import { embedUrl } from '../../lib/video.js';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const reel = showreel && embedUrl(showreel);
+// The cursor starts on the featured project, or the first one
+const start = Math.max(0, projects.findIndex(p => p.data.featured));
+---
+<Screen title="Projects — Nam Le" description="Nam Le's game development projects: role, systems built, problems solved and code." back="/">
+  <Section title="Projects" help="Choose a project to see my role, what I built, the problems I solved and the code." back="/"
+    class="grid auto-rows-max content-start gap-4 lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-rows-[minmax(0,1fr)]">
+    <div class="grid auto-rows-max content-start gap-4 lg:min-h-0 lg:overflow-y-auto lg:p-1">
+      {showreel && (
+        <div id="showreel" class="mako-window !p-1.5">
+          <div class="aspect-video overflow-hidden rounded-sm bg-black">
+            {reel
+              ? <iframe class="size-full" src={reel} title="Showreel" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+              : <video class="size-full" src={showreel} controls preload="metadata" playsinline></video>}
+          </div>
+        </div>
+      )}
+      <div class="mako-window py-3 !pl-12">
+        <ul id="project-list" class="mako-list grid gap-1" data-arrow-nav>
+          {projects.map(({ id, data: p }, i) => (
+            <li><a class="project-item mako-list-item !items-start !py-1.5" href={`/projects/${id}/`} data-id={id} data-selected={i === start ? '' : undefined}>
+              <span class="grid min-w-0 gap-1">
+                <span class="menu-text !text-[1.6rem]">{p.title}</span>
+                <span class="font-sans text-sm text-fg-3 [text-shadow:1px_1px_0_#000]">{[p.discipline, p.status, p.year].filter(Boolean).join(' · ')}</span>
+              </span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="max-lg:hidden lg:min-h-0">
+      {projects.map(({ id, data: p }, i) => {
+        const cover = p.cover ?? p.images[0]?.src;
+        const specs = [['Role', p.role], ['Team', p.team], ['Engine', p.engine], ['Platform', p.platform]].filter(s => s[1]);
+        return (
+          <article class="project-preview mako-window win grid h-full auto-rows-max content-start gap-3 overflow-y-auto" data-preview={id} hidden={i !== start}>
+            <div class="relative grid aspect-video place-items-center overflow-hidden rounded-sm border border-line bg-black font-menu text-5xl text-accent">
+              {cover ? <img src={cover} alt="" class="size-full object-cover" /> : p.title[0]}
+              {p.clip && <video class="preview-clip absolute inset-0 size-full object-cover" src={p.clip} poster={cover} muted loop playsinline preload="none" aria-hidden="true"></video>}
+              {p.status && <span class="tag mako-badge mako-badge--yellow absolute top-2.5 left-2.5">{p.status}</span>}
+            </div>
+            <h2 class="menu-text !text-[1.9rem]">{p.title}</h2>
+            <p class="text-fg-2">{p.summary}</p>
+            {specs.length > 0 && <dl class="specs grid-cols-[auto_1fr] border-t border-line pt-3">{specs.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>}
+            {p.tags.length > 0 && <ul class="flex flex-wrap gap-1.5">{p.tags.map(t => <li class="tag mako-badge">{t}</li>)}</ul>}
+            <a class="mako-button btn mt-1 ml-6 justify-self-start" href={`/projects/${id}/`}>See the breakdown</a>
+          </article>
+        );
+      })}
+    </div>
+  </Section>
+</Screen>
+
+<script>
+  // Moving the cursor (hover or keyboard focus) shows that project's preview
+  const items = document.querySelectorAll('.project-item');
+  const previews = document.querySelectorAll('.project-preview');
+  const show = item => {
+    items.forEach(i => i.toggleAttribute('data-selected', i === item));
+    previews.forEach(p => {
+      p.hidden = p.dataset.preview !== item.dataset.id;
+      // A short muted clip plays in the preview, unless the visitor prefers less motion
+      const clip = p.querySelector('.preview-clip');
+      if (clip && !p.hidden && !still.matches) clip.play().catch(() => {}); else clip?.pause();
+    });
+  };
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  items.forEach(item => {
+    item.addEventListener('pointerenter', () => show(item));
+    item.addEventListener('focus', () => show(item));
+  });
+</script>

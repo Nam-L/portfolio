@@ -1,13 +1,16 @@
 ---
-// A sub-screen in the style of FF7's menus: a small title window, a help window
-// beside it saying what the section holds, then the content.
-const { id, title, help, class: cls = '' } = Astro.props;
+// A screen's header row, as in FF7's sub-screens: a title window, a help window saying
+// what the screen holds, then optional actions and a Back button to the previous screen.
+const { title, help, back, class: cls = '' } = Astro.props;
 ---
-<section id={id} aria-labelledby={`${id}-title`}>
-  <div class="mb-4 flex flex-wrap items-stretch gap-3">
-    <h2 id={`${id}-title`} class="mako-window mako-window-badge menu-text !text-[1.9rem] text-accent">{title}</h2>
-    {help && <p class="mako-window menu-text flex min-w-0 flex-1 basis-64 items-center !text-[1.45rem] !leading-tight">{help}</p>}
-    <slot name="action" />
+<section class="flex flex-col gap-4 lg:h-full" aria-labelledby="screen-title">
+  <div class="flex flex-wrap items-stretch gap-x-3 gap-y-2">
+    <h1 id="screen-title" class="mako-window mako-window-badge menu-text !text-[clamp(1.5rem,5vw,1.9rem)] text-accent">{title}</h1>
+    {help && <p class="mako-window menu-text flex min-w-0 items-center !text-[clamp(1.15rem,3.6vw,1.4rem)] !leading-tight max-lg:order-last max-lg:basis-full lg:flex-1">{help}</p>}
+    <div class="ml-auto flex items-center gap-x-7 pl-6 empty:hidden lg:ml-0 [&>.btn]:max-lg:!min-h-10 [&>.btn]:max-lg:!text-[1.3rem]">
+      <slot name="action" />
+      {back && <a class="mako-button btn" href={back} aria-keyshortcuts="Escape">Back</a>}
+    </div>
   </div>
-  <div class={cls}><slot /></div>
+  <div class:list={['min-h-0 lg:flex-1', cls]}><slot /></div>
 </section>

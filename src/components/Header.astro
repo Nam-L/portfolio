@@ -1,28 +1,30 @@
 ---
-// The site menu, laid out like FF7's main menu: a command window on the right with the
-// hand cursor on the section in view. On phones it folds into a top bar with a Menu button.
+// The command menu, laid out like FF7's main menu: on the right on wide screens, with the
+// hand cursor on the current screen. On phones it folds into a top bar with a Menu button,
+// except on the main menu screen, where it is shown open.
 import Icon from './Icon.astro';
-import { cv, showreel, location, status } from '../data/site.js';
-const links = [
-  ...(showreel ? [['#showreel', 'Showreel']] : []),
-  ['#projects', 'Projects'], ['#about', 'About'], ['#experience', 'Experience'], ['#contact', 'Contact']
-];
+import { cv, location, status } from '../data/site.js';
+const links = [['/projects/', 'Projects'], ['/about/', 'About'], ['/experience/', 'Experience'], ['/contact/', 'Contact']];
+const path = Astro.url.pathname;
+const home = path === '/';
 ---
-<header id="nav-bar" class="sticky top-2 z-50 my-2 lg:top-6 lg:col-start-2 lg:row-start-1 lg:my-0 lg:grid lg:gap-3 lg:self-start">
+<header id="nav-bar" class="sticky top-2 z-50 my-2 lg:top-auto lg:col-start-2 lg:row-start-1 lg:my-0 lg:grid lg:content-start lg:gap-3 lg:self-start">
   <div class="mako-window mako-window--compact flex h-14 items-center gap-2 !pl-4">
-    <a href="#top" class="menu-text mr-auto whitespace-nowrap hover:text-accent" aria-label="Nam Le, back to top">Nam Le</a>
-    <button id="nav-toggle" class="mako-button mako-button--sm btn !min-h-10 !text-[1.4rem] lg:hidden" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">Menu</button>
+    <a href="/" class="menu-text mr-auto whitespace-nowrap hover:text-accent" aria-label="Nam Le, main menu">Nam Le</a>
+    {!home && <button id="nav-toggle" class="mako-button mako-button--sm btn !min-h-10 !text-[1.4rem] lg:hidden" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">Menu</button>}
   </div>
-  <nav id="site-nav" aria-label="Sections"
-    class="mako-window absolute inset-x-0 top-full mt-2 hidden py-3 !pl-12 [&.open]:block lg:static lg:mt-0 lg:block">
-    <ul class="mako-list menu-text">
-      {links.map(([href, label]) => <li><a class="mako-list-item" href={href}>{label}</a></li>)}
+  <nav id="site-nav" aria-label="Main menu"
+    class:list={['mako-window py-3 !pl-12 lg:static lg:mt-0 lg:block', home ? 'mt-2' : 'absolute inset-x-0 top-full mt-2 hidden [&.open]:block']}>
+    <ul class="mako-list menu-text" data-arrow-nav>
+      {links.map(([href, label]) => {
+        const here = path.startsWith(href);
+        return <li><a class="mako-list-item" href={href} aria-current={here ? 'page' : undefined} data-selected={here ? '' : undefined}>{label}</a></li>;
+      })}
       <li><a class="mako-list-item" href={cv} download>CV<Icon name="download" class="size-5 text-accent" /></a></li>
+      <li><button id="colour-btn" type="button" class="mako-list-item w-full !pr-0 !text-[1.3rem]" aria-label="Change window colour">
+        <span class="text-accent">Colour</span><span id="colour-name" class="ml-auto">Classic</span>
+      </button></li>
     </ul>
-    <hr class="mako-divider !my-3 -ml-8">
-    <button id="colour-btn" type="button" class="mako-list-item menu-text w-full !pr-0 !text-[1.3rem]" aria-label="Change window colour">
-      <span class="text-accent">Colour</span><span id="colour-name" class="ml-auto">Classic</span>
-    </button>
   </nav>
   <dl class="mako-window win !py-3 text-sm max-lg:hidden">
     <div class="mako-stat-row"><dt class="label !mb-0">Status</dt><dd class="text-live">{status}</dd></div>
@@ -37,10 +39,9 @@ const links = [
 
   // Config: window colour, like FF7's Config screen. Only presets that keep text readable.
   const colours = ['classic', 'crimson', 'amethyst', 'midnight'];
-  const colourBtn = document.getElementById('colour-btn');
   const colourName = document.getElementById('colour-name');
   const showColour = () => { colourName.textContent = (html.dataset.makoTheme || 'classic').replace(/^./, c => c.toUpperCase()); };
-  colourBtn.addEventListener('click', () => {
+  document.getElementById('colour-btn').addEventListener('click', () => {
     const next = colours[(colours.indexOf(html.dataset.makoTheme || 'classic') + 1) % colours.length];
     if (next === 'classic') delete html.dataset.makoTheme; else html.dataset.makoTheme = next;
     try { localStorage.setItem('window-colour', next); } catch { /* storage blocked */ }
@@ -48,38 +49,16 @@ const links = [
   });
   showColour();
 
-  const setOpen = open => {
-    nav.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  };
-  toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-  nav.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); toggle.focus(); }
-  });
-
-  // Arrow keys move the cursor through the menu, as in the game. Tab still works as usual.
-  const items = [...nav.querySelectorAll('.mako-list-item')];
-  nav.addEventListener('keydown', e => {
-    const i = items.indexOf(document.activeElement);
-    if (i < 0) return;
-    const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    items[(next + items.length) % items.length].focus();
-  });
-
-  // The hand cursor rests on the section in the middle of the screen
-  const links = nav.querySelectorAll('a[href^="#"]');
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries.filter(e => e.isIntersecting)) {
-      links.forEach(a => {
-        const here = a.hash === `#${entry.target.id}`;
-        a.toggleAttribute('data-selected', here);
-        if (here) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-      });
-    }
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('section[id]').forEach(s => observer.observe(s));
+  // Phone menu (not on the main menu screen, where it is always open)
+  if (toggle) {
+    const setOpen = open => {
+      nav.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { e.preventDefault(); setOpen(false); toggle.focus(); }
+    });
+  }
 </script>

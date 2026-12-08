@@ -60,4 +60,6 @@
 
 /* A window holds the hand cursor outside its left edge, so lists inside one need room for it */
 .mako-list-item { @apply min-h-11; }
-dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+/* Windows snap open when a screen loads, as in the game. The global reduced-motion rule turns this off. */
+@keyframes win-open { from { transform: scaleY(0.15); opacity: 0; } }
+.screen .mako-window:not([data-preview], [role="tabpanel"]) { animation: win-open 0.16s steps(4, end) both; }
