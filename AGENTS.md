@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repo. Humans: see [README.md](
 
 ## What this is
 
-Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). A static [Astro](https://astro.build) 7 site styled with [Tailwind CSS](https://tailwindcss.com) 4, deployed to GitHub Pages.
+Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). A static [Astro](https://astro.build) 7 site styled with [Tailwind CSS](https://tailwindcss.com) 4 and the CSS half of [materia-ui](https://github.com/bruceblay/materia-ui) (`@bruceblay/materia-ui-css`, FF7-style menu windows), deployed to GitHub Pages.
 
 The audience is **game development recruiters** hiring gameplay and systems programmers. Write every word for them.
 
@@ -15,10 +15,11 @@ The audience is **game development recruiters** hiring gameplay and systems prog
 | `src/content/projects/*.md` | One Markdown file per project (front matter + write-up) |
 | `src/content.config.js` | The project schema and the `disciplines` filter list |
 | `src/data/site.js` | All other page text: contact links, stats, about, skills, experience, education, showreel |
-| `src/components/*.astro` | One component per page section |
+| `src/pages/` | One page per menu screen: `index.astro` (main menu), `projects/index.astro` (list + preview), `projects/[id].astro` (a project's breakdown), `about.astro`, `experience.astro`, `contact.astro` |
+| `src/layouts/Screen.astro` | The screen shell: command menu on the right, arrow-key lists, Escape to go back, footer credits |
+| `src/components/` | `Header.astro` (the command menu), `Section.astro` (a screen's title, help and Back windows), `Icon.astro` |
 | `src/layouts/Base.astro` | `<head>`, fonts and the Content-Security-Policy |
-| `src/pages/index.astro` | Puts the sections together |
-| `src/styles/global.css` | Tailwind theme, light/dark colours, shared classes (`.panel`, `.viewport`, `.stamp`, `.specs`) |
+| `src/styles/global.css` | Imports materia-ui into the `components` layer; colours, fonts and shared classes (`.win`, `.btn`, `.label`, `.menu-text`, `.specs`) |
 | `public/` | Copied as-is: CV PDF, project images, `CNAME`, `boot.js` |
 | `tests/site.spec.js` | Playwright tests |
 
@@ -37,14 +38,14 @@ Playwright needs Chromium (`npx playwright install chromium`; in cloud sandboxes
 ## Common tasks
 
 - **Add or remove a project:** add or delete a file in `src/content/projects/`. Only `title`, `summary` and `discipline` are required; the full field list is in the README and `src/content.config.js`. See `.claude/skills/add-project/SKILL.md`.
-- **Change page text** (about, skills, experience, stats, contact links, showreel): edit `src/data/site.js`, not the components.
+- **Change page text** (about, skills, experience, stats, contact links, showreel, status): edit `src/data/site.js`, not the pages.
 - **Add an embed or form host:** add its domain to the CSP in `src/layouts/Base.astro`, or it will be blocked.
 
 ## Rules
 
 - **Never commit secrets or personal info** beyond the intended public contact details (email, GitHub, LinkedIn). No phone numbers, home address, API keys or tokens. CI runs a gitleaks scan. Nam's original CV contains a phone number and must never be committed.
 - **Keep experience wording honest.** Nam's background is writing code in test automation and CI/CD (Software Developer in Test). Never describe it as general "software engineering", and never invent engines, skills or projects Nam hasn't stated.
-- **Design: clean, not flashy.** Keep the existing "engine editor" look (dark by default, amber accent). No gimmicky effects.
+- **Design: FF7-style menus, still easy to scan.** Each menu item is its own screen (page) of materia-ui windows (`mako-window`), the menu is a command list with the hand cursor, the Colour option picks the window colour, and the CRT option (off by default) lays scanlines over the page. On wide screens every screen fits the window without page scrolling (tested at 1280x720); a window with more to read scrolls inside itself. Menu labels, titles and short labels use the Reactor7 menu font; paragraphs stay in Inter so recruiters can read them. Keep plain screen names (Projects, About, Experience, Contact), a Back button on every screen, and don't add sounds or effects that get in the way. The footer credits materia-ui and the Reactor7 font (CC BY-NC-SA 3.0): keep the credit.
 - **Keep code compact.** Small diffs, no new dependencies or abstractions unless needed.
 - **Keep paths relative to the site root** (`/images/...`) and make sure the layout works from 320px wide.
 - **Placeholders are expected.** Projects, the CV PDF and the form endpoint are placeholders Nam will fill in; don't flag them.

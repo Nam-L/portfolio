@@ -2,6 +2,8 @@
 import { test, expect } from '@playwright/test';
 import { embedUrl } from '../src/lib/video.js';
 
+const screens = ['./', './projects/', './about/', './experience/', './contact/'];
+
 // Fail on any script error or any broken same-origin request (missing image, CSS, PDF...).
 test.beforeEach(async ({ page }) => {
   const problems = [];
@@ -21,26 +23,26 @@ test.afterEach(async ({ page }) => {
   expect(page.problems, 'no script errors or broken local files').toEqual([]);
 });
 
-async function projects(page) {
-  return page.locator('.project-card').evaluateAll(cards => cards.map(c => ({
-    id: c.dataset.id, title: c.querySelector('h3').textContent, tags: JSON.parse(c.dataset.tags)
-  })));
-}
+const projectIds = page => page.locator('.project-item').evaluateAll(as => as.map(a => a.dataset.id));
 
-test('page loads with all main sections', async ({ page }) => {
-  await page.goto('./');
-  for (const id of ['projects', 'about', 'experience', 'contact']) {
-    await expect(page.locator(`section#${id}`)).toBeAttached();
+test('every screen loads with its title and the menu', async ({ page }) => {
+  for (const url of screens) {
+    await page.goto(url);
+    await expect(page.locator('h1'), url).toHaveCount(1);
+    await expect(page.locator('#site-nav a[href="/projects/"]'), url).toBeAttached();
   }
-  await expect(page.locator('.btn', { hasText: 'Download CV' })).toBeVisible();
-  for (const id of ['skills', 'education']) await expect(page.locator(`#${id}`)).toBeAttached();
+  await page.goto('./about/');
+  await expect(page.locator('#skills')).toBeVisible();
 });
 
-test('every nav link points at a section that exists', async ({ page }) => {
+test('the menu links every screen and marks the current one', async ({ page }) => {
   await page.goto('./');
-  const hrefs = await page.locator('#site-nav a[href^="#"]').evaluateAll(as => as.map(a => a.getAttribute('href')));
+  const hrefs = await page.locator('#site-nav a[href^="/"]:not([download])').evaluateAll(as => as.map(a => a.getAttribute('href')));
+  expect(hrefs).toEqual(['/projects/', '/about/', '/experience/', '/contact/']);
   for (const href of hrefs) {
-    await expect(page.locator(href), href).toBeAttached();
+    await page.goto(`.${href}`);
+    await expect(page.locator(`#site-nav a[href="${href}"]`)).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#site-nav [aria-current]')).toHaveCount(1);
   }
 });
 
@@ -52,58 +54,64 @@ test('CV download link resolves to a PDF', async ({ page, request }) => {
   expect(res.headers()['content-type']).toContain('pdf');
 });
 
-test('every project has a unique id and all its images exist', async ({ page, request }) => {
-  await page.goto('./');
-  const ids = (await projects(page)).map(p => p.id);
+test('every project has a breakdown screen and all its images exist', async ({ page, request }) => {
+  await page.goto('./projects/');
+  const ids = await projectIds(page);
   expect(ids.length).toBeGreaterThan(0);
   expect(new Set(ids).size, 'project ids are unique').toBe(ids.length);
-  // Card covers plus everything inside the (not yet opened) project details
-  const srcs = await page.evaluate(() => [
-    ...document.querySelectorAll('img[src]'),
-    ...[...document.querySelectorAll('template')].flatMap(t => [...t.content.querySelectorAll('img[src], video[src]')])
-  ].map(el => el.getAttribute('src')));
-  for (const src of new Set(srcs)) expect((await request.get(src)).status(), src).toBe(200);
-});
-
-test('renders one card per project', async ({ page }) => {
-  await page.goto('./');
-  const list = await projects(page);
-  await expect(page.locator('.project-card')).toHaveCount(list.length);
-});
-
-test('discipline filters show only matching projects', async ({ page }) => {
-  await page.goto('./');
-  const list = await projects(page);
-  const tag = list[0].tags[0];
-  const expected = list.filter(p => (p.tags || []).includes(tag)).length;
-
-  await page.locator('.filter-chip', { hasText: tag }).first().click();
-  await expect(page.locator('.project-card:visible')).toHaveCount(expected);
-
-  await page.locator('.filter-chip[data-tag="All"]').click();
-  await expect(page.locator('.project-card:visible')).toHaveCount(list.length);
-});
-
-test('every project opens, shows its details and closes', async ({ page }) => {
-  await page.goto('./');
-  const dialog = page.locator('#project-dialog');
-  for (const p of await projects(page)) {
-    await page.locator(`.project-card[data-id="${p.id}"]`).click();
-    await expect(dialog).toBeVisible();
-    await expect(page.locator('#pd-title')).toHaveText(p.title);
-    await expect(page).toHaveURL(new RegExp(`#project/${p.id}$`));
-    if (p.github) await expect(dialog.locator(`a[href="${p.github}"]`)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
+  for (const id of ids) {
+    const title = (await page.locator(`.project-item[data-id="${id}"] .menu-text`).textContent())?.trim();
+    await page.locator(`.project-item[data-id="${id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/projects/${id}/$`));
+    await expect(page.locator('h1')).toHaveText(title);
+    const srcs = await page.locator('img[src], video[src]').evaluateAll(els => els.map(el => el.getAttribute('src')));
+    for (const src of new Set(srcs)) expect((await request.get(src)).status(), src).toBe(200);
+    await page.getByRole('link', { name: 'Back' }).click();
+    await expect(page).toHaveURL(/\/projects\/$/);
   }
 });
 
-test('a project link opens that project directly', async ({ page }) => {
-  await page.goto('./');
-  const [first] = await projects(page);
-  await page.goto(`./#project/${first.id}`);
-  await expect(page.locator('#project-dialog')).toBeVisible();
-  await expect(page.locator('#pd-title')).toHaveText(first.title);
+test('the project preview follows the cursor', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the preview window is a wide-screen feature');
+  await page.goto('./projects/');
+  const [, second] = await projectIds(page);
+  await page.locator('.project-item').first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator(`.project-item[data-id="${second}"]`)).toBeFocused();
+  await expect(page.locator(`.project-preview[data-preview="${second}"]`)).toBeVisible();
+  await expect(page.locator('.project-preview:visible')).toHaveCount(1);
+});
+
+test('links to the old single-page site land on the right screen', async ({ page }) => {
+  await page.goto('./projects/');
+  const [first] = await projectIds(page);
+  await page.goto(`./#project/${first}`);
+  await expect(page).toHaveURL(new RegExp(`/projects/${first}/$`));
+  await page.goto('./#experience');
+  await expect(page).toHaveURL(/\/experience\/$/);
+});
+
+test('experience entries switch with clicks and arrow keys', async ({ page }) => {
+  await page.goto('./experience/');
+  const tabs = page.getByRole('tab');
+  const count = await tabs.count();
+  await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'tab-1');
+  await page.keyboard.press('End');
+  await expect(tabs.nth(count - 1)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toContainText('Modules');
+});
+
+test('Escape backs out of a screen', async ({ page }) => {
+  await page.goto('./projects/');
+  const [first] = await projectIds(page);
+  await page.goto(`./projects/${first}/`);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test('video URLs become privacy-friendly embeds', () => {
@@ -114,33 +122,63 @@ test('video URLs become privacy-friendly embeds', () => {
 });
 
 test('contact form validates before sending', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./contact/');
   await page.locator('#contact-form button[type="submit"]').click();
   await expect(page.locator('#form-status')).toHaveAttribute('data-kind', 'error');
   await expect(page.locator('#cf-name')).toBeFocused();
+  await page.keyboard.press('Escape'); // typing in the form: Escape must not leave the screen
+  await expect(page).toHaveURL(/\/contact\/$/);
 });
 
-test('theme toggle switches between light and dark', async ({ page }) => {
+test('window colour cycles through the presets and is remembered across screens', async ({ page }) => {
   await page.goto('./');
   const html = page.locator('html');
-  const before = await html.getAttribute('data-theme');
-  await page.locator('#theme-btn').click();
-  await expect(html).not.toHaveAttribute('data-theme', before);
+  await expect(html).not.toHaveAttribute('data-mako-theme', /./);
+  await page.locator('#colour-btn').click();
+  await expect(html).toHaveAttribute('data-mako-theme', 'crimson');
+  await expect(page.locator('#colour-name')).toHaveText('Crimson');
+  await page.goto('./about/');
+  await expect(html).toHaveAttribute('data-mako-theme', 'crimson');
+});
+
+test('arrow keys move through the menu', async ({ page }) => {
+  await page.goto('./');
+  const items = page.locator('#site-nav .mako-list-item');
+  await items.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(items.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect(items.last()).toBeFocused();
+});
+
+test('every screen fits a laptop window without page scrolling', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones scroll');
+  for (const size of [{ width: 1366, height: 768 }, { width: 1280, height: 720 }]) {
+    await page.setViewportSize(size);
+    for (const url of screens) {
+      await page.goto(url);
+      const extra = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      expect(extra, `${url} at ${size.width}x${size.height}`).toBeLessThanOrEqual(0);
+    }
+  }
 });
 
 test('no horizontal overflow on common phone widths', async ({ page }) => {
   for (const width of [320, 360, 390, 768]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('./');
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, `page overflows at ${width}px`).toBeLessThanOrEqual(0);
+    for (const url of screens) {
+      await page.goto(url);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${url} overflows at ${width}px`).toBeLessThanOrEqual(0);
+    }
   }
 });
 
 test('narrow windows scale the 320px layout down instead of squashing or scrolling', async ({ page }) => {
   for (const width of [200, 260, 300]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('./');
+    await page.goto('./projects/');
     const r = await page.evaluate(() => ({
       layout: document.body.offsetWidth,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -152,54 +190,69 @@ test('narrow windows scale the 320px layout down instead of squashing or scrolli
     expect(r.overflow, `sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
     expect(r.toggleRight * r.zoom, `menu button on screen at ${width}px`).toBeLessThanOrEqual(width);
     await page.locator('#nav-toggle').click();
-    await expect(page.locator('#site-nav a[href="#contact"]')).toBeInViewport();
-    await page.keyboard.press('Escape');
+    await expect(page.locator('#site-nav a[href="/contact/"]')).toBeInViewport();
   }
 });
 
-test('header never overlaps or wraps at any width', async ({ page }) => {
-  await page.goto('./');
+test('menu never overlaps the page at any width', async ({ page }) => {
+  await page.goto('./projects/');
   for (let width = 320; width <= 1400; width += 10) {
     await page.setViewportSize({ width, height: 700 });
     const r = await page.evaluate(() => {
       const box = s => document.querySelector(s).getBoundingClientRect();
-      const header = box('#nav-bar');
-      const links = [...document.querySelectorAll('#site-nav a')].map(a => a.getBoundingClientRect());
-      const inline = getComputedStyle(document.getElementById('site-nav')).position !== 'absolute';
+      const toggle = box('#nav-toggle');
       return {
-        headerH: header.height, brandR: box('#nav-bar a[href="#top"]').right, actL: box('#theme-btn').left,
-        actR: Math.max(box('#theme-btn').right, box('#nav-toggle').right), vw: document.documentElement.clientWidth, inline,
-        navL: inline ? links[0].left : null, navR: inline ? links[links.length - 1].right : null,
-        spread: inline ? Math.max(...links.map(l => l.top)) - Math.min(...links.map(l => l.top)) : 0
+        vw: document.documentElement.clientWidth, sidebar: toggle.width === 0,
+        brandR: box('#nav-bar a[href="/"]').right, toggleL: toggle.left, toggleR: toggle.right,
+        bar: box('#nav-bar > div').height, nav: box('#site-nav'), main: box('#main')
       };
     });
     const at = `at ${width}px`;
-    expect(r.actR, `buttons on screen ${at}`).toBeLessThanOrEqual(r.vw);
-    expect(r.brandR, `brand clear of buttons ${at}`).toBeLessThanOrEqual(r.actL);
-    if (r.inline) {
-      expect(r.spread, `nav on one line ${at}`).toBeLessThan(20);
-      expect(r.navL, `nav clear of brand ${at}`).toBeGreaterThanOrEqual(r.brandR);
-      expect(r.navR, `nav clear of buttons ${at}`).toBeLessThanOrEqual(r.actL);
+    if (r.sidebar) {
+      // Wide screens: the command window sits beside the screen, fully visible
+      expect(r.nav.left, `menu clear of content ${at}`).toBeGreaterThanOrEqual(r.main.right);
+      expect(r.nav.right, `menu on screen ${at}`).toBeLessThanOrEqual(r.vw);
+    } else {
+      expect(r.toggleR, `menu button on screen ${at}`).toBeLessThanOrEqual(r.vw);
+      expect(r.brandR, `brand clear of menu button ${at}`).toBeLessThanOrEqual(r.toggleL);
+      expect(r.bar, `top bar on one line ${at}`).toBeLessThan(64);
     }
   }
 });
 
-test('mobile menu opens and closes', async ({ page }) => {
+test('phone menu: a Menu button on every screen, open to start with on the main menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./');
   const nav = page.locator('#site-nav');
-  await expect(nav).toBeHidden();
-  await page.locator('#nav-toggle').click();
+  const toggle = page.locator('#nav-toggle');
   await expect(nav).toBeVisible();
-  await expect(page.locator('#nav-toggle')).toHaveAttribute('aria-expanded', 'true');
-  await nav.locator('a[href="#contact"]').click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
   await expect(nav).toBeHidden();
+  await page.goto('./about/');
+  await expect(nav).toBeHidden();
+  await toggle.click();
+  await expect(nav).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape'); // closes the menu, stays on the screen
+  await expect(nav).toBeHidden();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await toggle.click();
+  await nav.locator('a[href="/contact/"]').click();
+  await expect(page).toHaveURL(/\/contact\/$/);
 });
 
-test('theme choice is remembered', async ({ page }) => {
+test('CRT filter toggles and is remembered across screens', async ({ page }) => {
   await page.goto('./');
-  const before = await page.locator('html').getAttribute('data-theme');
-  await page.locator('#theme-btn').click();
-  await page.reload();
-  await expect(page.locator('html')).not.toHaveAttribute('data-theme', before);
+  const html = page.locator('html');
+  await expect(html).not.toHaveAttribute('data-crt');
+  await page.locator('#crt-btn').click();
+  await expect(html).toHaveAttribute('data-crt', '');
+  await expect(page.locator('#crt-btn')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('./projects/');
+  await expect(html).toHaveAttribute('data-crt', '');
+  await expect(page.locator('#crt-state')).toHaveText('On');
+  // The overlay must not swallow clicks
+  await page.locator('.project-item').first().click();
+  await expect(page).toHaveURL(/\/projects\/.+\/$/);
 });

@@ -1,6 +1,6 @@
 # Portfolio
 
-Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). Built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com) into a static site, deployed to GitHub Pages by `.github/workflows/deploy.yml`.
+Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). Built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com) and [materia-ui](https://github.com/bruceblay/materia-ui)'s FF7-style menu CSS into a static site, deployed to GitHub Pages by `.github/workflows/deploy.yml`.
 
 ## Structure
 
@@ -8,10 +8,11 @@ Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). B
 ├── src/
 │   ├── content/projects/    # one Markdown file per project: edit these to change projects
 │   ├── data/site.js         # contact links, about, skills, experience, education, showreel
-│   ├── components/          # one .astro file per page section
+│   ├── pages/               # one page per menu screen; projects/[id].astro is a project's breakdown
+│   ├── layouts/Screen.astro # the screen shell: menu, keyboard controls, footer
 │   ├── layouts/Base.astro   # <head>, fonts and Content-Security-Policy
-│   ├── pages/index.astro    # puts the sections together
-│   ├── styles/global.css    # Tailwind theme, light and dark colours, shared classes
+│   ├── components/          # the command menu, screen titles, icons
+│   ├── styles/global.css    # materia-ui import, colours, fonts, shared classes
 │   └── content.config.js    # the fields a project can have
 ├── public/                  # copied as-is: CV PDF, project images, CNAME, boot.js
 └── tests/site.spec.js       # Playwright tests
@@ -26,16 +27,16 @@ npm run dev      # http://localhost:4321, reloads on save
 
 ## Projects
 
-Each project is a Markdown file in `src/content/projects/`. Copy one to add a project and delete one to remove it. The file name is the project's link (`/#project/vr-game`), `order` sets its place on the page, and the text under the front matter is the overview shown in its detail view. The filters are the `discipline` values (Gameplay, Systems & C++, Tools & CI, Game jams; the list is in `src/content.config.js`). Only `title`, `summary` and `discipline` are required. The featured project (or the first one) is also shown in the intro on wide screens.
+Each project is a Markdown file in `src/content/projects/`. Copy one to add a project and delete one to remove it. The file name is the project's link (`/projects/vr-game/`), `order` sets its place in the list, and the text under the front matter is the overview on its breakdown screen. `discipline` is one of Gameplay, Systems & C++, Tools & CI, Game jams (the list is in `src/content.config.js`). Only `title`, `summary` and `discipline` are required.
 
 ```md
 ---
 title: My project
 summary: Shown on the card.
 order: 1
-featured: true                 # large card at the top of the grid
+featured: true                 # the Projects screen opens with this one in the preview
 discipline: Gameplay
-status: Prototype              # stamp on the card: Prototype, Jam build, Shipped...
+status: Prototype              # badge in the list and preview: Prototype, Jam build, Shipped...
 year: '2025'
 tags: [Unreal Engine, C++]
 role: Gameplay programmer
@@ -56,7 +57,7 @@ cover: /images/projects/my-project.jpg   # defaults to the first image
 images:
   - { src: /images/projects/my-project-2.jpg, alt: Boss fight }
 video: https://www.youtube.com/watch?v=VIDEO_ID   # YouTube, Vimeo or a file in public/
-clip: /videos/my-project.mp4   # short muted loop that plays on the card on hover
+clip: /videos/my-project.mp4   # short muted loop that plays in the preview window
 github: https://github.com/Nam-L/my-project
 links:
   - { label: Play on itch.io, url: https://example.itch.io/my-project }
@@ -65,15 +66,15 @@ links:
 Write-up paragraphs go here.
 ```
 
-Put images in `public/images/projects/`. Set `showreel` in `src/data/site.js` to a video link to show a showreel under the intro.
+Put images in `public/images/projects/`. Set `showreel` in `src/data/site.js` to a video link to show a showreel on the Projects screen.
 
 ## Contact form
 
-Until `FORM_ENDPOINT` in `src/components/Contact.astro` is set (for example to a [Formspree](https://formspree.io) endpoint), sending opens the visitor's email app with the message filled in.
+Until `FORM_ENDPOINT` in `src/pages/contact.astro` is set (for example to a [Formspree](https://formspree.io) endpoint), sending opens the visitor's email app with the message filled in.
 
 ## Checks
 
-`.github/workflows/ci.yml` runs on every push and pull request: a [gitleaks](https://github.com/gitleaks/gitleaks) secret scan, the build, HTML validation of the built page and the Playwright tests on desktop and mobile. The tests fail on any script error or missing file, and click through the filters, project details, CV link and contact form. They also check that the layout never overflows, the header never overlaps from 320px to 1400px, and narrower windows scale the page down.
+`.github/workflows/ci.yml` runs on every push and pull request: a [gitleaks](https://github.com/gitleaks/gitleaks) secret scan, the build, HTML validation of every built page and the Playwright tests on desktop and mobile. The tests fail on any script error or missing file, and click through every screen, every project's breakdown, the experience list, the CV link and the contact form. They also check that each screen fits a 1280x720 window, nothing overflows on phones, the menu never overlaps the page from 320px to 1400px, arrow keys and Escape work, and narrower windows scale the page down.
 
 ```sh
 npx playwright install chromium
