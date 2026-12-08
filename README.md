@@ -1,6 +1,6 @@
 # Portfolio
 
-Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). Built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com) into a static site, deployed to GitHub Pages by `.github/workflows/deploy.yml`.
+Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). Built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com) and [materia-ui](https://github.com/bruceblay/materia-ui)'s FF7-style menu CSS into a static site, deployed to GitHub Pages by `.github/workflows/deploy.yml`.
 
 ## Structure
 
@@ -11,7 +11,7 @@ Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). B
 │   ├── components/          # one .astro file per page section
 │   ├── layouts/Base.astro   # <head>, fonts and Content-Security-Policy
 │   ├── pages/index.astro    # puts the sections together
-│   ├── styles/global.css    # Tailwind theme, light and dark colours, shared classes
+│   ├── styles/global.css    # materia-ui import, colours, fonts, shared classes
 │   └── content.config.js    # the fields a project can have
 ├── public/                  # copied as-is: CV PDF, project images, CNAME, boot.js
 └── tests/site.spec.js       # Playwright tests
@@ -73,7 +73,7 @@ Until `FORM_ENDPOINT` in `src/components/Contact.astro` is set (for example to a
 
 ## Checks
 
-`.github/workflows/ci.yml` runs on every push and pull request: a [gitleaks](https://github.com/gitleaks/gitleaks) secret scan, the build, HTML validation of the built page and the Playwright tests on desktop and mobile. The tests fail on any script error or missing file, and click through the filters, project details, CV link and contact form. They also check that the layout never overflows, the header never overlaps from 320px to 1400px, and narrower windows scale the page down.
+`.github/workflows/ci.yml` runs on every push and pull request: a [gitleaks](https://github.com/gitleaks/gitleaks) secret scan, the build, HTML validation of the built page and the Playwright tests on desktop and mobile. The tests fail on any script error or missing file, and click through the filters, project details, CV link and contact form. They also check that the layout never overflows, the menu never overlaps the page from 320px to 1400px, the menu works with arrow keys, and narrower windows scale the page down.
 
 ```sh
 npx playwright install chromium

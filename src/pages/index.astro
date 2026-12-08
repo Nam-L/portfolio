@@ -7,21 +7,25 @@ import Projects from '../components/Projects.astro';
 import About from '../components/About.astro';
 import Experience from '../components/Experience.astro';
 import Contact from '../components/Contact.astro';
+import { location } from '../data/site.js';
 ---
 <Base title="Nam Le — Gameplay & Systems Programmer" description="Nam Le: games design graduate and software developer in test moving into gameplay and systems programming. Projects, experience and CV.">
-  <Header />
-  <main id="main">
-    <Hero />
-    <Showreel />
-    <Projects />
-    <About />
-    <Experience />
-    <Contact />
-  </main>
-  <footer class="py-8 text-sm text-fg-3">
-    <div class="container-page flex flex-wrap justify-between gap-x-4 gap-y-2">
-      <span>Nam Le · London, UK</span>
+  <div class="container-page lg:grid lg:grid-cols-[minmax(0,1fr)_15.5rem] lg:gap-8 lg:pt-6">
+    <Header />
+    <main id="main" class="grid min-w-0 gap-[clamp(2.5rem,6vw,4rem)] lg:col-start-1 lg:row-start-1">
+      <Hero />
+      <Showreel />
+      <Projects />
+      <About />
+      <Experience />
+      <Contact />
+    </main>
+  </div>
+  <footer class="container-page grid gap-2 py-10 text-sm text-fg-3">
+    <div class="flex flex-wrap justify-between gap-x-4 gap-y-2">
+      <span>Nam Le · {location}</span>
       <a class="text-fg-2 hover:text-accent" href="https://github.com/Nam-L/portfolio" target="_blank" rel="noopener">Source on GitHub</a>
     </div>
+    <p class="text-xs">Menus styled with <a class="underline hover:text-accent" href="https://github.com/bruceblay/materia-ui" target="_blank" rel="noopener">materia-ui</a>, an unofficial fan tribute to the Final Fantasy VII menus (a trademark of Square Enix). Reactor7 font by Caveras, <a class="underline hover:text-accent" href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>.</p>
   </footer>
 </Base>

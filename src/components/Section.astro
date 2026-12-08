@@ -1,12 +1,13 @@
 ---
-const { id, index, kicker, title, alt = false, class: cls = '' } = Astro.props;
+// A sub-screen in the style of FF7's menus: a small title window, a help window
+// beside it saying what the section holds, then the content.
+const { id, title, help, class: cls = '' } = Astro.props;
 ---
-<section id={id} class:list={['py-[clamp(3.5rem,8vw,6rem)]', alt && 'border-y border-line bg-bg-alt']}>
-  <div class:list={['container-page', cls]}>
-    <slot name="head">
-      <p class="kicker"><b>{index}</b>{kicker}</p>
-      <h2 class="mb-[clamp(1.25rem,3vw,2rem)] text-[clamp(1.75rem,4vw,2.4rem)]">{title}</h2>
-    </slot>
-    <slot />
+<section id={id} aria-labelledby={`${id}-title`}>
+  <div class="mb-4 flex flex-wrap items-stretch gap-3">
+    <h2 id={`${id}-title`} class="mako-window mako-window-badge menu-text !text-[1.9rem] text-accent">{title}</h2>
+    {help && <p class="mako-window menu-text flex min-w-0 flex-1 basis-64 items-center !text-[1.45rem] !leading-tight">{help}</p>}
+    <slot name="action" />
   </div>
+  <div class={cls}><slot /></div>
 </section>

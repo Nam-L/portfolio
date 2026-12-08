@@ -9,27 +9,27 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 // Filter chips: one per discipline that has projects
 const tags = [['All', projects.length], ...disciplines.map(d => [d, projects.filter(p => p.data.discipline === d).length]).filter(([, n]) => n)];
 ---
-<Section id="projects" index="01" kicker="Selected work" title="Projects">
-  <p class="-mt-4 mb-7 max-w-2xl text-fg-2">Open a project for the breakdown: my role, what I built, the problems I solved, and the code.</p>
-  <div id="project-filters" class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter projects by discipline">
-    {tags.map(([tag, count]) => (
-      <button type="button" class="filter-chip inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md border border-line bg-surface px-3.5 text-sm font-medium text-fg-2 hover:border-line-strong hover:text-fg aria-pressed:border-transparent aria-pressed:bg-accent aria-pressed:text-on-accent"
-        data-tag={tag} aria-pressed={String(tag === 'All')}>
-        {tag}<span class="font-mono text-xs opacity-65">{count}</span>
-      </button>
-    ))}
+<Section id="projects" title="Projects" help="Open a project for the breakdown: my role, what I built, the problems I solved and the code.">
+  <div id="project-filters" class="mako-window mako-window--compact mb-5 !py-2 !pl-12" role="group" aria-label="Filter projects by discipline">
+    <ul class="mako-list mako-list--horizontal menu-text !gap-x-11 !gap-y-1 !text-[1.35rem]">
+      {tags.map(([tag, count]) => (
+        <li><button type="button" class="filter-chip mako-list-item aria-[pressed=false]:text-fg-3" data-tag={tag} aria-pressed={String(tag === 'All')} data-selected={tag === 'All' ? '' : undefined}>
+          {tag}<span class="mako-list-item-qty !ml-1 text-accent">{count}</span>
+        </button></li>
+      ))}
+    </ul>
   </div>
-  <p id="project-empty" class="text-fg-2" hidden>No projects match that filter.</p>
-  <div id="project-grid" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5">
+  <p id="project-empty" class="mako-window win" hidden>No projects match that filter.</p>
+  <div id="project-grid" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-5">
     {projects.map(project => <ProjectCard project={project} />)}
   </div>
   {projects.map(project => <ProjectDetail project={project} />)}
 
   <dialog id="project-dialog" aria-labelledby="pd-title"
-    class="m-auto max-h-[calc(100dvh-2rem)] w-[min(56rem,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-0 text-fg shadow-lift
-      max-[480px]:h-dvh max-[480px]:max-h-dvh max-[480px]:w-full max-[480px]:max-w-full max-[480px]:rounded-none max-[480px]:border-0">
+    class="mako-window win fixed m-auto max-h-[calc(100dvh-2rem)] w-[min(56rem,calc(100%-2rem))] overflow-y-auto overscroll-contain !p-0 text-fg
+      max-[480px]:h-dvh max-[480px]:max-h-dvh max-[480px]:w-full max-[480px]:max-w-full max-[480px]:rounded-none">
     <button id="pd-close" type="button" aria-label="Close"
-      class="sticky top-3 z-10 float-right m-3 -mb-13 size-10 cursor-pointer rounded-md border border-line-strong bg-surface/85 text-2xl leading-none backdrop-blur hover:text-accent">&times;</button>
+      class="mako-button sticky top-3 z-10 float-right m-3 -mb-13 size-11 !p-0 justify-center font-sans text-2xl leading-none before:hidden">&times;</button>
     <div id="pd-content"></div>
   </dialog>
 </Section>
@@ -43,7 +43,7 @@ const tags = [['All', projects.length], ...disciplines.map(d => [d, projects.fil
   filters.addEventListener('click', e => {
     const chip = e.target.closest('.filter-chip');
     if (!chip) return;
-    filters.querySelectorAll('.filter-chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+    filters.querySelectorAll('.filter-chip').forEach(c => { c.setAttribute('aria-pressed', String(c === chip)); c.toggleAttribute('data-selected', c === chip); });
     const tag = chip.dataset.tag;
     cards.forEach(c => { c.hidden = tag !== 'All' && !JSON.parse(c.dataset.tags).includes(tag); });
     document.getElementById('project-empty').hidden = cards.some(c => !c.hidden);

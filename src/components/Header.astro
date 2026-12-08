@@ -1,46 +1,52 @@
 ---
+// The site menu, laid out like FF7's main menu: a command window on the right with the
+// hand cursor on the section in view. On phones it folds into a top bar with a Menu button.
 import Icon from './Icon.astro';
-import { cv } from '../data/site.js';
-const links = [['#projects', 'Work'], ['#about', 'About'], ['#experience', 'Experience'], ['#contact', 'Contact']];
+import { cv, showreel, location, status } from '../data/site.js';
+const links = [
+  ...(showreel ? [['#showreel', 'Showreel']] : []),
+  ['#projects', 'Projects'], ['#about', 'About'], ['#experience', 'Experience'], ['#contact', 'Contact']
+];
 ---
-<header id="nav-bar" class="sticky top-0 z-50 h-16 border-b border-transparent bg-bg/85 backdrop-blur-md backdrop-saturate-150 transition-colors [&.is-scrolled]:border-line">
-  <div class="container-page flex h-full items-center gap-2">
-    <a href="#top" class="mr-auto inline-flex items-center gap-2.5 font-display text-[1.05rem] font-bold whitespace-nowrap" aria-label="Nam Le, back to top">
-      <span class="grid size-8 place-items-center rounded-sm bg-accent font-mono text-xs text-on-accent" aria-hidden="true">NL</span>Nam Le
-    </a>
-    <nav id="site-nav" aria-label="Sections"
-      class="absolute inset-x-0 top-16 hidden flex-col gap-0.5 border-b border-line bg-bg px-[clamp(1rem,4vw,2rem)] pt-2 pb-4 shadow-card [&.open]:flex
-        md:static md:mr-2 md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
-      {links.map(([href, label]) => (
-        <a href={href} class="relative rounded-md px-3.5 py-3 font-medium text-fg-2 hover:bg-surface-2 hover:text-fg md:px-3 md:py-1.5 md:text-[0.92rem] md:hover:bg-transparent [&.active]:text-fg md:[&.active]:after:absolute md:[&.active]:after:inset-x-3 md:[&.active]:after:-bottom-[15px] md:[&.active]:after:h-0.5 md:[&.active]:after:bg-accent max-md:[&.active]:bg-accent-soft">{label}</a>
-      ))}
-      <a href={cv} download class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-md border border-line-strong px-3.5 py-3 font-medium hover:border-accent-line hover:text-accent md:mt-0 md:ml-2 md:px-3 md:py-1.5 md:text-[0.92rem]">
-        <Icon name="download" class="size-4" />CV
-      </a>
-    </nav>
-    <button id="theme-btn" class="icon-btn" type="button" aria-label="Switch to light theme">
-      <Icon name="sun" class="icon-sun" /><Icon name="moon" class="icon-moon" />
-    </button>
-    <button id="nav-toggle" class="icon-btn md:hidden" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-      <Icon name="menu" />
-    </button>
+<header id="nav-bar" class="sticky top-2 z-50 my-2 lg:top-6 lg:col-start-2 lg:row-start-1 lg:my-0 lg:grid lg:gap-3 lg:self-start">
+  <div class="mako-window mako-window--compact flex h-14 items-center gap-2 !pl-4">
+    <a href="#top" class="menu-text mr-auto whitespace-nowrap hover:text-accent" aria-label="Nam Le, back to top">Nam Le</a>
+    <button id="nav-toggle" class="mako-button mako-button--sm btn !min-h-10 !text-[1.4rem] lg:hidden" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">Menu</button>
   </div>
+  <nav id="site-nav" aria-label="Sections"
+    class="mako-window absolute inset-x-0 top-full mt-2 hidden py-3 !pl-12 [&.open]:block lg:static lg:mt-0 lg:block">
+    <ul class="mako-list menu-text">
+      {links.map(([href, label]) => <li><a class="mako-list-item" href={href}>{label}</a></li>)}
+      <li><a class="mako-list-item" href={cv} download>CV<Icon name="download" class="size-5 text-accent" /></a></li>
+    </ul>
+    <hr class="mako-divider !my-3 -ml-8">
+    <button id="colour-btn" type="button" class="mako-list-item menu-text w-full !pr-0 !text-[1.3rem]" aria-label="Change window colour">
+      <span class="text-accent">Colour</span><span id="colour-name" class="ml-auto">Classic</span>
+    </button>
+  </nav>
+  <dl class="mako-window win !py-3 text-sm max-lg:hidden">
+    <div class="mako-stat-row"><dt class="label !mb-0">Status</dt><dd class="text-live">{status}</dd></div>
+    <div class="mako-stat-row"><dt class="label !mb-0">Location</dt><dd>{location}</dd></div>
+  </dl>
 </header>
 
 <script>
   const html = document.documentElement;
-  const header = document.getElementById('nav-bar');
   const nav = document.getElementById('site-nav');
   const toggle = document.getElementById('nav-toggle');
-  const themeBtn = document.getElementById('theme-btn');
 
-  const syncTheme = () => themeBtn.setAttribute('aria-label', html.dataset.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-  themeBtn.addEventListener('click', () => {
-    html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light';
-    try { localStorage.setItem('theme', html.dataset.theme); } catch { /* storage blocked */ }
-    syncTheme();
+  // Config: window colour, like FF7's Config screen. Only presets that keep text readable.
+  const colours = ['classic', 'crimson', 'amethyst', 'midnight'];
+  const colourBtn = document.getElementById('colour-btn');
+  const colourName = document.getElementById('colour-name');
+  const showColour = () => { colourName.textContent = (html.dataset.makoTheme || 'classic').replace(/^./, c => c.toUpperCase()); };
+  colourBtn.addEventListener('click', () => {
+    const next = colours[(colours.indexOf(html.dataset.makoTheme || 'classic') + 1) % colours.length];
+    if (next === 'classic') delete html.dataset.makoTheme; else html.dataset.makoTheme = next;
+    try { localStorage.setItem('window-colour', next); } catch { /* storage blocked */ }
+    showColour();
   });
-  syncTheme();
+  showColour();
 
   const setOpen = open => {
     nav.classList.toggle('open', open);
@@ -49,17 +55,30 @@ const links = [['#projects', 'Work'], ['#about', 'About'], ['#experience', 'Expe
   };
   toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
   nav.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); toggle.focus(); }
+  });
 
-  const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 8);
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  // Arrow keys move the cursor through the menu, as in the game. Tab still works as usual.
+  const items = [...nav.querySelectorAll('.mako-list-item')];
+  nav.addEventListener('keydown', e => {
+    const i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    items[(next + items.length) % items.length].focus();
+  });
 
-  // Highlight the menu link for the section in the middle of the screen
+  // The hand cursor rests on the section in the middle of the screen
   const links = nav.querySelectorAll('a[href^="#"]');
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries.filter(e => e.isIntersecting)) {
-      links.forEach(a => a.classList.toggle('active', a.hash === `#${entry.target.id}`));
+      links.forEach(a => {
+        const here = a.hash === `#${entry.target.id}`;
+        a.toggleAttribute('data-selected', here);
+        if (here) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
     }
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('section[id]').forEach(s => observer.observe(s));

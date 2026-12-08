@@ -120,12 +120,32 @@ test('contact form validates before sending', async ({ page }) => {
   await expect(page.locator('#cf-name')).toBeFocused();
 });
 
-test('theme toggle switches between light and dark', async ({ page }) => {
+test('window colour cycles through the presets and is remembered', async ({ page }) => {
   await page.goto('./');
   const html = page.locator('html');
-  const before = await html.getAttribute('data-theme');
-  await page.locator('#theme-btn').click();
-  await expect(html).not.toHaveAttribute('data-theme', before);
+  await expect(html).not.toHaveAttribute('data-mako-theme', /./);
+  if (await page.locator('#nav-toggle').isVisible()) await page.locator('#nav-toggle').click();
+  await page.locator('#colour-btn').click();
+  await expect(html).toHaveAttribute('data-mako-theme', 'crimson');
+  await expect(page.locator('#colour-name')).toHaveText('Crimson');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-mako-theme', 'crimson');
+});
+
+test('arrow keys move through the menu and the cursor follows the section in view', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  const items = page.locator('#site-nav .mako-list-item');
+  await items.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(items.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect(items.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(items.first()).toBeFocused();
+  await page.locator('#site-nav a[href="#experience"]').click();
+  await expect(page.locator('#site-nav a[href="#experience"]')).toHaveAttribute('aria-current', 'location');
 });
 
 test('no horizontal overflow on common phone widths', async ({ page }) => {
@@ -157,29 +177,28 @@ test('narrow windows scale the 320px layout down instead of squashing or scrolli
   }
 });
 
-test('header never overlaps or wraps at any width', async ({ page }) => {
+test('menu never overlaps the page at any width', async ({ page }) => {
   await page.goto('./');
   for (let width = 320; width <= 1400; width += 10) {
     await page.setViewportSize({ width, height: 700 });
     const r = await page.evaluate(() => {
       const box = s => document.querySelector(s).getBoundingClientRect();
-      const header = box('#nav-bar');
-      const links = [...document.querySelectorAll('#site-nav a')].map(a => a.getBoundingClientRect());
-      const inline = getComputedStyle(document.getElementById('site-nav')).position !== 'absolute';
+      const toggle = box('#nav-toggle');
       return {
-        headerH: header.height, brandR: box('#nav-bar a[href="#top"]').right, actL: box('#theme-btn').left,
-        actR: Math.max(box('#theme-btn').right, box('#nav-toggle').right), vw: document.documentElement.clientWidth, inline,
-        navL: inline ? links[0].left : null, navR: inline ? links[links.length - 1].right : null,
-        spread: inline ? Math.max(...links.map(l => l.top)) - Math.min(...links.map(l => l.top)) : 0
+        vw: document.documentElement.clientWidth, sidebar: toggle.width === 0,
+        brandR: box('#nav-bar a[href="#top"]').right, toggleL: toggle.left, toggleR: toggle.right,
+        bar: box('#nav-bar > div').height, nav: box('#site-nav'), main: box('#main')
       };
     });
     const at = `at ${width}px`;
-    expect(r.actR, `buttons on screen ${at}`).toBeLessThanOrEqual(r.vw);
-    expect(r.brandR, `brand clear of buttons ${at}`).toBeLessThanOrEqual(r.actL);
-    if (r.inline) {
-      expect(r.spread, `nav on one line ${at}`).toBeLessThan(20);
-      expect(r.navL, `nav clear of brand ${at}`).toBeGreaterThanOrEqual(r.brandR);
-      expect(r.navR, `nav clear of buttons ${at}`).toBeLessThanOrEqual(r.actL);
+    if (r.sidebar) {
+      // Wide screens: the command window sits beside the content, fully on screen
+      expect(r.nav.left, `menu clear of content ${at}`).toBeGreaterThanOrEqual(r.main.right);
+      expect(r.nav.right, `menu on screen ${at}`).toBeLessThanOrEqual(r.vw);
+    } else {
+      expect(r.toggleR, `menu button on screen ${at}`).toBeLessThanOrEqual(r.vw);
+      expect(r.brandR, `brand clear of menu button ${at}`).toBeLessThanOrEqual(r.toggleL);
+      expect(r.bar, `top bar on one line ${at}`).toBeLessThan(64);
     }
   }
 });
@@ -194,12 +213,4 @@ test('mobile menu opens and closes', async ({ page }) => {
   await expect(page.locator('#nav-toggle')).toHaveAttribute('aria-expanded', 'true');
   await nav.locator('a[href="#contact"]').click();
   await expect(nav).toBeHidden();
-});
-
-test('theme choice is remembered', async ({ page }) => {
-  await page.goto('./');
-  const before = await page.locator('html').getAttribute('data-theme');
-  await page.locator('#theme-btn').click();
-  await page.reload();
-  await expect(page.locator('html')).not.toHaveAttribute('data-theme', before);
 });

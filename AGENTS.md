@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repo. Humans: see [README.md](
 
 ## What this is
 
-Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). A static [Astro](https://astro.build) 7 site styled with [Tailwind CSS](https://tailwindcss.com) 4, deployed to GitHub Pages.
+Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). A static [Astro](https://astro.build) 7 site styled with [Tailwind CSS](https://tailwindcss.com) 4 and the CSS half of [materia-ui](https://github.com/bruceblay/materia-ui) (`@bruceblay/materia-ui-css`, FF7-style menu windows), deployed to GitHub Pages.
 
 The audience is **game development recruiters** hiring gameplay and systems programmers. Write every word for them.
 
@@ -15,10 +15,10 @@ The audience is **game development recruiters** hiring gameplay and systems prog
 | `src/content/projects/*.md` | One Markdown file per project (front matter + write-up) |
 | `src/content.config.js` | The project schema and the `disciplines` filter list |
 | `src/data/site.js` | All other page text: contact links, stats, about, skills, experience, education, showreel |
-| `src/components/*.astro` | One component per page section |
+| `src/components/*.astro` | One component per page section. `Header.astro` is the FF7-style command menu; `Section.astro` gives each section its title and help windows |
 | `src/layouts/Base.astro` | `<head>`, fonts and the Content-Security-Policy |
 | `src/pages/index.astro` | Puts the sections together |
-| `src/styles/global.css` | Tailwind theme, light/dark colours, shared classes (`.panel`, `.viewport`, `.stamp`, `.specs`) |
+| `src/styles/global.css` | Imports materia-ui into the `components` layer; colours, fonts and shared classes (`.win`, `.btn`, `.label`, `.menu-text`, `.specs`) |
 | `public/` | Copied as-is: CV PDF, project images, `CNAME`, `boot.js` |
 | `tests/site.spec.js` | Playwright tests |
 
@@ -44,7 +44,7 @@ Playwright needs Chromium (`npx playwright install chromium`; in cloud sandboxes
 
 - **Never commit secrets or personal info** beyond the intended public contact details (email, GitHub, LinkedIn). No phone numbers, home address, API keys or tokens. CI runs a gitleaks scan. Nam's original CV contains a phone number and must never be committed.
 - **Keep experience wording honest.** Nam's background is writing code in test automation and CI/CD (Software Developer in Test). Never describe it as general "software engineering", and never invent engines, skills or projects Nam hasn't stated.
-- **Design: clean, not flashy.** Keep the existing "engine editor" look (dark by default, amber accent). No gimmicky effects.
+- **Design: FF7-style menus, still easy to scan.** Sections sit in materia-ui windows (`mako-window`), the menu is a command list with the hand cursor, and the Config button picks the window colour. Menu labels, titles and short labels use the Reactor7 menu font; paragraphs stay in Inter so recruiters can read them. Keep plain section names (Projects, About, Experience, Contact), keep everything on one scrolling page, and don't add sounds or effects that get in the way. The footer credits materia-ui and the Reactor7 font (CC BY-NC-SA 3.0): keep the credit.
 - **Keep code compact.** Small diffs, no new dependencies or abstractions unless needed.
 - **Keep paths relative to the site root** (`/images/...`) and make sure the layout works from 320px wide.
 - **Placeholders are expected.** Projects, the CV PDF and the form endpoint are placeholders Nam will fill in; don't flag them.
