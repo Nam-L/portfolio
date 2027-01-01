@@ -48,6 +48,7 @@ test('the main menu leads with the design roles, each linking to its projects', 
 
 test('discipline filters narrow the project list, and can be linked to', async ({ page }) => {
   await page.goto('./projects/#level-design');
+  await page.evaluate(() => document.fonts.ready);
   const visible = page.locator('#project-list li:not([hidden])');
   await expect(page.locator('.filter-chip[aria-pressed="true"]')).toHaveAttribute('data-filter', 'level-design');
   const count = await visible.count();
@@ -289,6 +290,8 @@ test('CRT filter toggles and is remembered across screens', async ({ page }) => 
   await page.goto('./projects/');
   await expect(html).toHaveAttribute('data-crt', '');
   await expect(page.locator('#crt-state')).toHaveText('On');
+  // The menu font swapping in moves the list, so let it load before aiming the click
+  await page.evaluate(() => document.fonts.ready);
   // The overlay must not swallow clicks
   await page.locator('.project-item').first().click();
   await expect(page).toHaveURL(/\/projects\/.+\/$/);
