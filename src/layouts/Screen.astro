@@ -18,11 +18,37 @@ const { title, description, back } = Astro.props;
 </Base>
 
 <script>
+  // Tabs (role="tablist"): the tab under the cursor shows its panel. Arrow keys move along the
+  // list (up/down for vertical lists, left/right otherwise), and focusing a tab selects it.
+  document.querySelectorAll('[role="tablist"]').forEach(list => {
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const select = tab => tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      t.toggleAttribute('data-selected', on);
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    tabs.forEach(t => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('focus', () => select(t));
+    });
+    const [back, forward] = list.getAttribute('aria-orientation') === 'vertical' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+    list.addEventListener('keydown', e => {
+      const visible = tabs.filter(t => !t.closest('[hidden]'));
+      const i = visible.indexOf(document.activeElement);
+      const next = { [back]: i - 1, [forward]: i + 1, Home: 0, End: visible.length - 1 }[e.key];
+      if (i < 0 || next === undefined) return;
+      e.preventDefault();
+      visible[(next + visible.length) % visible.length].focus();
+    });
+  });
+
   // Arrow keys move the hand cursor through any list marked data-arrow-nav, as in the game.
   document.addEventListener('keydown', e => {
     const list = document.activeElement?.closest('[data-arrow-nav]');
     if (list) {
-      const items = [...list.querySelectorAll('.mako-list-item:not([hidden])')];
+      const items = [...list.querySelectorAll('.mako-list-item')].filter(el => !el.closest('[hidden]'));
       const i = items.indexOf(document.activeElement);
       const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
       if (i >= 0 && next !== undefined) {

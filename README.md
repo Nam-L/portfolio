@@ -27,35 +27,42 @@ npm run dev      # http://localhost:4321, reloads on save
 
 ## Projects
 
-Each project is a Markdown file in `src/content/projects/`. Copy one to add a project and delete one to remove it. The file name is the project's link (`/projects/vr-game/`), `order` sets its place in the list, and the text under the front matter is the overview on its breakdown screen. `discipline` is one of Gameplay, Systems & C++, Tools & CI, Game jams (the list is in `src/content.config.js`). Only `title`, `summary` and `discipline` are required.
+Each project is a Markdown file in `src/content/projects/`. Copy one to add a project and delete one to remove it. The file name is the project's link (`/projects/vr-game/`), `order` sets its place in the list, and the text under the front matter is the overview on its breakdown screen. `discipline` is one of Level design, Systems design, Technical design, Game jams (the list is in `src/content.config.js`); the Projects screen filters by it, and `/projects/#level-design` opens on one. Only `title`, `summary` and `discipline` are required. The breakdown screen splits into tabs (Overview, Design, Iteration, Docs); a tab only shows when its fields are filled in.
 
 ```md
 ---
 title: My project
-summary: Shown on the card.
+summary: Shown in the list and the preview.
 order: 1
 featured: true                 # the Projects screen opens with this one in the preview
-discipline: Gameplay
-status: Prototype              # badge in the list and preview: Prototype, Jam build, Shipped...
+discipline: Level design
+status: Blockout               # badge in the list and preview: Blockout, Prototype, Jam build, Shipped...
 year: '2025'
-tags: [Unreal Engine, C++]
-role: Gameplay programmer
+tags: [Unreal Engine, Level Design]
+role: Level designer
 team: Team of 4
 engine: Unreal Engine 5
 platform: PC
 duration: 3 months
-highlights:                    # "My contribution", what recruiters look for
-  - Built the combat system
-challenge:                     # one problem you solved and how
-  problem: Enemies clipped through walls at high speed.
-  solution: Swept collision for fast movers, which fixed it at no frame cost.
-code:                          # a short excerpt shown in the details
-  file: CombatComponent.cpp
+goals:                         # Design tab: what the player should feel or do
+  - Teach the grapple before the first gap that needs it
+highlights:                    # Overview tab, "My contribution": what you designed
+  - Designed the layout and pacing of the second act
+challenge:                     # Design tab: one design problem and how you solved it
+  problem: Players missed the side path with the key.
+  solution: Moved a light and a sightline onto it; every tester found it.
+process:                       # Iteration tab: what playtesting showed and what changed
+  - Paper map, then greybox
+  - Playtest 1 - players got lost at the fork, so a landmark went in
+docs:                          # Docs tab: design docs, balance spreadsheets, one-pagers
+  - { label: Level one-pager, url: https://example.com/one-pager.pdf }
+code:                          # Docs tab: a short script excerpt
+  file: DoorTrigger.cs
   source: |
-    void UCombatComponent::Attack() { ... }
+    void OnTriggerEnter(Collider other) { ... }
 cover: /images/projects/my-project.jpg   # defaults to the first image
-images:
-  - { src: /images/projects/my-project-2.jpg, alt: Boss fight }
+images:                        # alt is also the caption under each image
+  - { src: /images/projects/my-project-2.jpg, alt: Greybox of the second act }
 video: https://www.youtube.com/watch?v=VIDEO_ID   # YouTube, Vimeo or a file in public/
 clip: /videos/my-project.mp4   # short muted loop that plays in the preview window
 github: https://github.com/Nam-L/my-project

@@ -1,5 +1,6 @@
 ---
-// A project's breakdown screen: media and write-up on the left, the facts on the right
+// A project's breakdown screen: media and facts on the left; on the right the design write-up,
+// split into FF7-style tabs so it reads without a long scroll. Tabs with nothing in them are left out.
 import { getCollection, render } from 'astro:content';
 import Screen from '../../layouts/Screen.astro';
 import Section from '../../components/Section.astro';
@@ -12,22 +13,31 @@ const { project } = Astro.props;
 const p = project.data;
 const { Content } = await render(project);
 const media = [...(p.video ? [{ video: p.video }] : []), ...p.images];
+const tabs = [
+  ['overview', 'Overview', true],
+  ['design', 'Design', p.goals.length > 0 || !!p.challenge],
+  ['process', 'Iteration', p.process.length > 0],
+  ['docs', 'Docs', p.docs.length > 0 || !!p.code]
+].filter(t => t[2]);
 const facts = [['Role', p.role], ['Team', p.team], ['Length', p.duration], ['Engine', p.engine], ['Platform', p.platform], ['Year', p.year]].filter(f => f[1]);
 ---
 <Screen title={`${p.title} — Nam Le`} description={p.summary} back="/projects/">
   <Section title={p.title} help={p.summary} back="/projects/"
-    class="grid auto-rows-max content-start gap-4 lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[minmax(0,1fr)]">
-    <article class="mako-window win grid auto-rows-max content-start gap-6 lg:overflow-y-auto">
+    class="grid auto-rows-max content-start gap-4 lg:h-full lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+    <aside class="mako-window win grid auto-rows-max content-start gap-4 lg:overflow-y-auto" aria-label="Media and details">
       {media.length > 0 && (
         <div class="overflow-hidden rounded-sm border border-line bg-black">
           {media.map((item, i) => (
-            <div class="pd-slide aspect-video [&>*]:size-full [&>*]:border-0 [&>*]:object-contain" hidden={i > 0}>
-              {item.video
-                ? (embedUrl(item.video)
-                    ? <iframe src={embedUrl(item.video)} title={`${p.title} video`} loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
-                    : <video src={item.video} controls preload="metadata" playsinline></video>)
-                : <img src={item.src} alt={item.alt} />}
-            </div>
+            <figure class="pd-slide" hidden={i > 0}>
+              <div class="aspect-video [&>*]:size-full [&>*]:border-0 [&>*]:object-contain">
+                {item.video
+                  ? (embedUrl(item.video)
+                      ? <iframe src={embedUrl(item.video)} title={`${p.title} video`} loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+                      : <video src={item.video} controls preload="metadata" playsinline></video>)
+                  : <img src={item.src} alt={item.alt} />}
+              </div>
+              <figcaption class="border-t border-line px-3 py-1.5 text-sm text-fg-2">{item.video ? 'Video' : item.alt}</figcaption>
+            </figure>
           ))}
           {media.length > 1 && (
             <div class="flex gap-2 overflow-x-auto border-t border-line px-3 py-2" role="group" aria-label="Media">
@@ -41,35 +51,71 @@ const facts = [['Role', p.role], ['Team', p.team], ['Length', p.duration], ['Eng
           )}
         </div>
       )}
-      <section><h2 class="label">Overview</h2><div class="grid gap-3 text-fg-2"><Content /></div></section>
-      {p.highlights.length > 0 && <section><h2 class="label">My contribution</h2><ul class="bullets">{p.highlights.map(h => <li>{h}</li>)}</ul></section>}
-      {p.challenge && (
-        <section class="grid gap-3 sm:grid-cols-2">
-          <div class="rounded-sm border border-line bg-black/30 p-4"><h2 class="label !mb-1.5 !text-danger">Problem</h2><p class="text-fg-2">{p.challenge.problem}</p></div>
-          <div class="rounded-sm border border-accent/50 bg-accent/10 p-4"><h2 class="label !mb-1.5 !text-live">Solution</h2><p class="text-fg-2">{p.challenge.solution}</p></div>
-        </section>
-      )}
-      {p.code && (
-        <section class="min-w-0 overflow-hidden rounded-sm border border-line bg-black/50">
-          <h2 class="border-b border-line px-4 py-2 font-mono text-xs text-accent">{p.code.file}</h2>
-          <pre class="overflow-x-auto p-4 font-mono text-[0.8rem] leading-relaxed text-fg [text-shadow:none]"><code>{p.code.source}</code></pre>
-        </section>
-      )}
-    </article>
-    <aside class="mako-window win grid auto-rows-max content-start gap-4 self-start lg:max-h-full lg:overflow-y-auto" aria-label="Project details">
       <div class="flex flex-wrap items-center gap-2">
         {p.status && <span class="tag mako-badge mako-badge--yellow">{p.status}</span>}
         <span class="label !mb-0">{p.discipline}</span>
       </div>
-      {facts.length > 0 && <dl class="specs grid-cols-[auto_1fr]">{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>}
-      <div class="grid gap-3 border-t border-line pt-4 pl-6">
-        {p.github
-          ? <a href={p.github} target="_blank" rel="noopener" class="mako-button btn !text-[1.35rem]">Source on GitHub</a>
-          : <span class="mako-button btn !text-[1.35rem]" data-disabled>Source not public yet</span>}
-        {p.links.map(l => <a href={l.url} target="_blank" rel="noopener" class="mako-button btn !text-[1.35rem]">{l.label}</a>)}
-      </div>
+      {facts.length > 0 && <dl class="specs grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto_1fr]">{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>}
+      {(p.github || p.links.length > 0) && (
+        <div class="flex flex-wrap gap-x-8 gap-y-3 border-t border-line pt-4 pl-6">
+          {p.links.map(l => <a href={l.url} target="_blank" rel="noopener" class="mako-button btn !text-[1.35rem]">{l.label}</a>)}
+          {p.github && <a href={p.github} target="_blank" rel="noopener" class="mako-button btn !text-[1.35rem]">Source on GitHub</a>}
+        </div>
+      )}
       {p.tags.length > 0 && <ul class="flex flex-wrap gap-1.5 border-t border-line pt-4">{p.tags.map(t => <li class="tag mako-badge">{t}</li>)}</ul>}
     </aside>
+    <article class="mako-window win flex flex-col gap-4 !pt-2 lg:min-h-0" aria-label="Design breakdown">
+      {tabs.length > 1 && (
+        <div class="mako-tabs-list menu-text -mx-2 flex-wrap !gap-x-7 !gap-y-0 border-b border-line !px-2 !pb-1.5 !text-[1.3rem]" role="tablist" aria-label="Breakdown">
+          {tabs.map(([id, label], i) => (
+            <button type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={String(i === 0)} tabindex={i === 0 ? 0 : -1}
+              class="mako-tabs-tab min-h-11 !pl-6 aria-[selected=false]:text-fg-3" data-selected={i === 0 ? '' : undefined}>{label}</button>
+          ))}
+        </div>
+      )}
+      <div class="min-h-0 lg:flex-1 lg:overflow-y-auto">
+        <section id="panel-overview" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? 'tab-overview' : undefined} class="grid gap-6">
+          <div><h2 class="label">Overview</h2><div class="grid gap-3 text-fg-2"><Content /></div></div>
+          {p.highlights.length > 0 && <div><h2 class="label">My contribution</h2><ul class="bullets">{p.highlights.map(h => <li>{h}</li>)}</ul></div>}
+        </section>
+        {(p.goals.length > 0 || p.challenge) && (
+          <section id="panel-design" role="tabpanel" aria-labelledby="tab-design" class="grid gap-6" hidden>
+            {p.goals.length > 0 && <div><h2 class="label">Design goals</h2><ul class="bullets">{p.goals.map(g => <li>{g}</li>)}</ul></div>}
+            {p.challenge && (
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div class="rounded-sm border border-line bg-black/30 p-4"><h2 class="label !mb-1.5 !text-danger">Problem</h2><p class="text-fg-2">{p.challenge.problem}</p></div>
+                <div class="rounded-sm border border-accent/50 bg-accent/10 p-4"><h2 class="label !mb-1.5 !text-live">Solution</h2><p class="text-fg-2">{p.challenge.solution}</p></div>
+              </div>
+            )}
+          </section>
+        )}
+        {p.process.length > 0 && (
+          <section id="panel-process" role="tabpanel" aria-labelledby="tab-process" hidden>
+            <h2 class="label">Iteration &amp; playtesting</h2>
+            <ol class="grid gap-3">
+              {p.process.map((step, i) => (
+                <li class="grid grid-cols-[auto_1fr] gap-3 text-fg-2"><span class="menu-text !text-[1.4rem] text-gold">{i + 1}</span><span>{step}</span></li>
+              ))}
+            </ol>
+          </section>
+        )}
+        {(p.docs.length > 0 || p.code) && (
+          <section id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" class="grid gap-6" hidden>
+            {p.docs.length > 0 && (
+              <div><h2 class="label">Design documents</h2>
+                <ul class="grid gap-2">{p.docs.map(d => <li><a class="font-medium text-accent underline hover:text-accent-strong" href={d.url} target="_blank" rel="noopener">{d.label}</a></li>)}</ul>
+              </div>
+            )}
+            {p.code && (
+              <div class="min-w-0 overflow-hidden rounded-sm border border-line bg-black/50">
+                <h2 class="border-b border-line px-4 py-2 font-mono text-xs text-accent">{p.code.file}</h2>
+                <pre class="overflow-x-auto p-4 font-mono text-[0.8rem] leading-relaxed text-fg [text-shadow:none]"><code>{p.code.source}</code></pre>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+    </article>
   </Section>
 </Screen>
 
