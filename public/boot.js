@@ -2,11 +2,14 @@
 (function () {
   var html = document.documentElement;
 
-  // Theme: the visitor's saved choice, otherwise dark.
-  var theme = null;
-  try { theme = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
-  if (theme !== 'light') theme = 'dark';
-  html.setAttribute('data-theme', theme);
+  // Window colour, chosen in the menu's Config button (like FF7's Config screen).
+  // Classic blue is materia-ui's default, so it needs no attribute.
+  var colour = null;
+  try { colour = localStorage.getItem('window-colour'); } catch (e) { /* storage blocked */ }
+  if (colour && colour !== 'classic') html.setAttribute('data-mako-theme', colour);
+
+  // CRT filter, also from the menu's Config options. Off unless the visitor turned it on.
+  try { if (localStorage.getItem('crt') === 'on') html.setAttribute('data-crt', ''); } catch (e) { /* storage blocked */ }
 
   // Minimum width: the layout never gets narrower than MIN_WIDTH. In a window
   // narrower than that, the whole page is scaled down to fit instead, so the

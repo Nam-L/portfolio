@@ -1,0 +1,39 @@
+---
+// One FF7-style menu screen: the screen's windows on the left, the command menu on the right.
+// On wide screens it fits the window; a window with more to read scrolls inside itself.
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+const { title, description, back } = Astro.props;
+---
+<Base title={title} description={description}>
+  <div class="container-page lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1fr)_15.5rem] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-8 lg:pt-6" data-back={back}>
+    <Header />
+    <main id="main" class="screen min-h-0 lg:col-start-1 lg:row-start-1"><slot /></main>
+    <footer class="py-4 text-xs text-fg-3 lg:col-span-2 lg:py-3">
+      Menus styled with <a class="underline hover:text-accent" href="https://github.com/bruceblay/materia-ui" target="_blank" rel="noopener">materia-ui</a>, an unofficial fan tribute to the Final Fantasy VII menus (a trademark of Square Enix).
+      Reactor7 font by Caveras, <a class="underline hover:text-accent" href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>.&nbsp;
+      <a class="underline hover:text-accent" href="https://github.com/Nam-L/portfolio" target="_blank" rel="noopener">Site source</a>.
+    </footer>
+  </div>
+</Base>
+
+<script>
+  // Arrow keys move the hand cursor through any list marked data-arrow-nav, as in the game.
+  document.addEventListener('keydown', e => {
+    const list = document.activeElement?.closest('[data-arrow-nav]');
+    if (list) {
+      const items = [...list.querySelectorAll('.mako-list-item:not([hidden])')];
+      const i = items.indexOf(document.activeElement);
+      const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (i >= 0 && next !== undefined) {
+        e.preventDefault();
+        items[(next + items.length) % items.length].focus();
+        return;
+      }
+    }
+    // Escape backs out of a screen, like the game's cancel button. Not while typing or with the phone menu open.
+    const back = document.querySelector('[data-back]')?.dataset.back;
+    if (e.key === 'Escape' && back && !e.defaultPrevented && !document.activeElement?.matches('input, textarea')
+      && !document.querySelector('#site-nav.open')) location.href = back;
+  });
+</script>

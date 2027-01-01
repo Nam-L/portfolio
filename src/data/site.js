@@ -5,6 +5,10 @@ export const cv = '/cv/Nam-Le-CV.pdf';
 export const github = 'https://github.com/Nam-L';
 export const linkedin = 'https://linkedin.com/in/namnl';
 
+// The small window under the menu
+export const status = 'Open to roles';
+export const location = 'London, UK';
+
 // YouTube/Vimeo URL or a video file in public/. Leave empty to hide the showreel.
 export const showreel = '';
 

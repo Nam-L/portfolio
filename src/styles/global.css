@@ -1,64 +1,39 @@
 @import "tailwindcss";
-
-/* Colours switch with the theme, so utilities like bg-surface work in light and dark */
-@theme inline {
-  --color-bg: var(--bg);
-  --color-bg-alt: var(--bg-alt);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-fg: var(--fg);
-  --color-fg-2: var(--fg-2);
-  --color-fg-3: var(--fg-3);
-  --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-line: var(--accent-line);
-  --color-on-accent: var(--on-accent);
-  --color-live: var(--live);
-  --color-danger: var(--danger);
-  --shadow-card: var(--shadow);
-  --shadow-lift: var(--shadow-lg);
-}
+/* FF7-style windows, cursor, lists and fonts from materia-ui (https://github.com/bruceblay/materia-ui).
+   In a layer so Tailwind utilities can still adjust them. */
+@import "@bruceblay/materia-ui-css" layer(components);
 
 @theme {
+  --color-bg: #000;
+  --color-fg: #f0f0f4;
+  --color-fg-2: #d6d8ec;
+  --color-fg-3: #aeb0cc;
+  --color-line: rgb(255 255 255 / 0.2);
+  --color-accent: #38c8e8;        /* materia-ui label cyan */
+  --color-accent-strong: #7cf4ff;
+  --color-gold: #f0e442;          /* materia-ui yellow */
+  --color-live: #5ce46c;
+  --color-danger: #ff6a6a;
   --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-menu: 'Reactor7', 'Reactor7 Fallback', monospace;
+  --font-pixel: 'Mako Pixel', monospace;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --breakpoint-lg: 56.25rem; /* 900px */
-  --animate-blink: blink 2.4s ease-in-out infinite;
-  --animate-ring: ring 2.4s ease-out infinite;
-  @keyframes blink { 50% { opacity: 0.55; } }
-  @keyframes ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(3); opacity: 0; } }
-}
-
-:root {
-  --bg: #f5f4f0; --bg-alt: #edebe5; --surface: #fff; --surface-2: #f3f1ec;
-  --line: rgb(22 23 26 / 0.1); --line-strong: rgb(22 23 26 / 0.18);
-  --fg: #16171a; --fg-2: #4a4c52; --fg-3: #6b6d73;
-  --accent: #b45309; --accent-strong: #92400e; --accent-soft: rgb(180 83 9 / 0.08); --accent-line: rgb(180 83 9 / 0.3);
-  --on-accent: #fff; --live: #15803d; --danger: #c43d3d;
-  --shadow: 0 1px 2px rgb(22 23 26 / 0.05), 0 6px 20px rgb(22 23 26 / 0.05);
-  --shadow-lg: 0 24px 64px rgb(22 23 26 / 0.18);
-}
-[data-theme="dark"] {
-  --bg: #0f1013; --bg-alt: #131418; --surface: #17191e; --surface-2: #1d2026;
-  --line: rgb(255 255 255 / 0.07); --line-strong: rgb(255 255 255 / 0.14);
-  --fg: #ebe9e4; --fg-2: #a9a7a1; --fg-3: #85837e;
-  --accent: #f2a541; --accent-strong: #ffbd66; --accent-soft: rgb(242 165 65 / 0.1); --accent-line: rgb(242 165 65 / 0.35);
-  --on-accent: #17130b; --live: #5fd38d; --danger: #f07171;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px rgb(0 0 0 / 0.25);
-  --shadow-lg: 0 24px 64px rgb(0 0 0 / 0.6);
+  --breakpoint-lg: 56.25rem; /* 900px: the menu moves from a top bar to the right-hand column */
 }
 
 @layer base {
   /* Narrowest layout. public/boot.js scales the page down in narrower windows. */
   html, body { min-width: 320px; }
-  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
-  body { @apply bg-bg text-fg font-sans leading-relaxed antialiased; text-wrap: pretty; overflow-wrap: break-word; }
-  h1, h2, h3, h4 { @apply font-display leading-tight tracking-tight; }
-  :focus-visible { @apply outline-2 outline-offset-3 outline-accent rounded; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; color-scheme: dark; }
+  @media (width >= 56.25rem) { html { scroll-padding-top: 1.5rem; } }
+  body {
+    @apply bg-bg text-fg font-sans leading-relaxed antialiased;
+    background: radial-gradient(60rem 40rem at 20% -10%, #0a0a3a, transparent 70%), #000;
+    background-attachment: fixed;
+    text-wrap: pretty; overflow-wrap: break-word;
+  }
+  h1, h2, h3, h4 { @apply font-menu font-normal leading-none; }
+  :focus-visible { @apply outline-2 outline-offset-3 outline-accent; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     html { scroll-behavior: auto; }
@@ -66,45 +41,40 @@
 }
 
 @layer components {
-  .container-page { @apply mx-auto w-full max-w-[74rem] px-[clamp(1rem,4vw,2rem)]; }
-  .card { @apply rounded-lg border border-line bg-surface p-6 shadow-card; }
-  /* Editor-style panel: a titled header bar over the content */
-  .panel { @apply overflow-hidden rounded-lg border border-line bg-surface shadow-card; }
-  .panel-head { @apply flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2 font-mono text-[0.7rem] font-medium tracking-widest text-fg-3 uppercase before:size-1.5 before:rotate-45 before:bg-accent; }
-  .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-5 py-2.5
-      text-[0.95rem] leading-tight font-semibold whitespace-nowrap no-underline transition-colors hover:border-accent-line hover:text-accent disabled:opacity-60;
-  }
-  .btn-primary { @apply border-transparent bg-accent text-on-accent hover:border-transparent hover:bg-accent-strong hover:text-on-accent; }
-  .icon-btn { @apply inline-grid size-10 shrink-0 cursor-pointer place-items-center rounded-md border border-line text-fg-2 hover:border-accent-line hover:text-accent; }
-  .kicker { @apply mb-3 flex items-center gap-3 font-mono text-xs font-medium tracking-widest text-fg-3 uppercase after:h-px after:max-w-24 after:flex-1 after:bg-line-strong; }
-  .kicker b { @apply font-medium text-accent; }
-  .label { @apply mb-3 font-mono text-xs font-medium tracking-widest text-fg-3 uppercase; }
-  .chip { @apply rounded-md border border-line bg-surface-2 px-3 py-1 text-sm font-medium text-fg-2; }
-  .tag { @apply inline-block rounded-sm border border-line px-1.5 py-0.5 font-mono text-[0.7rem] text-fg-2; }
-  .stamp { @apply inline-block rounded-sm border border-accent-line bg-bg/85 px-1.5 py-0.5 font-mono text-[0.68rem] leading-none tracking-widest text-accent uppercase backdrop-blur; }
-  /* Spec sheet: monospace key/value rows */
-  .specs { @apply grid gap-x-4 gap-y-1 font-mono text-xs; }
-  .specs dt { @apply text-fg-3 uppercase tracking-wider; }
+  .container-page { @apply mx-auto w-full max-w-[76rem] px-[clamp(0.75rem,3vw,2rem)]; }
+  /* Use with mako-window: a materia-ui window holding readable body text: Inter, with a softer drop shadow than the menu font */
+  .win { @apply p-[clamp(1rem,2.5vw,1.5rem)] font-sans text-base leading-relaxed [text-shadow:1px_1px_0_#000]; -webkit-font-smoothing: antialiased; }
+  .win-title { @apply mb-3 font-menu text-[1.6rem] leading-none text-accent [text-shadow:2px_2px_0_#000]; }
+  .label { @apply mb-2 font-pixel text-[0.8rem] tracking-wide text-accent uppercase; }
+  .menu-text { @apply font-menu text-[1.7rem] leading-none [text-shadow:2px_2px_0_#000]; }
+  .btn { @apply min-h-11 justify-center font-menu text-[clamp(1.25rem,4.4vw,1.6rem)] whitespace-nowrap no-underline; }
+  .chip { @apply inline-flex items-center gap-1.5 font-sans text-sm text-fg-2; }
+  .tag { @apply font-sans text-xs; }
+  .specs { @apply grid gap-x-4 gap-y-1 text-sm; }
+  .specs dt { @apply font-pixel text-[0.75rem] uppercase tracking-wide text-accent; }
   .specs dd { @apply text-fg; }
   .bullets { @apply grid gap-2 text-fg-2; }
-  .bullets li { @apply relative pl-5 before:absolute before:top-[0.68em] before:left-0.5 before:size-1.5 before:rotate-45 before:bg-accent/80; }
-  .field { @apply w-full rounded-md border border-line-strong bg-bg px-3 py-2.5 text-base text-fg focus:border-accent focus:ring-3 focus:ring-accent-soft focus:outline-none; }
+  .bullets li { @apply relative pl-5 before:absolute before:top-[0.6em] before:left-0.5 before:size-1.5 before:bg-accent; }
+  .field { @apply w-full rounded-sm border border-line bg-black/40 px-3 py-2.5 font-sans text-base text-fg [text-shadow:none] focus:border-accent focus:outline-none; }
 }
 
-/* Behind the intro: a soft warm glow where the highlighted project sits */
-.hero-bg { background: radial-gradient(40rem 26rem at 78% 30%, var(--accent-soft), transparent 70%); }
-/* Corner brackets around project media, like a camera viewport */
-.viewport { position: relative; }
-.viewport::after {
-  content: ""; position: absolute; inset: 0.6rem; pointer-events: none; opacity: 0.75;
-  --c: rgb(255 255 255 / 0.7); --l: 14px;
+/* A window holds the hand cursor outside its left edge, so lists inside one need room for it */
+.mako-list-item { @apply min-h-11; }
+/* Windows snap open when a screen loads, as in the game. The global reduced-motion rule turns this off. */
+@keyframes win-open { from { transform: scaleY(0.15); opacity: 0; } }
+.screen .mako-window:not([data-preview], [role="tabpanel"]) { animation: win-open 0.16s steps(4, end) both; }
+
+/* CRT filter (the menu's CRT option): scanlines, an aperture-grille tint, a darker curved-glass edge,
+   a little extra colour and a soft phosphor glow on the menu font. It never blocks clicks. */
+[data-crt] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none;
   background:
-    linear-gradient(var(--c), var(--c)) top left / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) top left / 1.5px var(--l),
-    linear-gradient(var(--c), var(--c)) top right / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) top right / 1.5px var(--l),
-    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) bottom left / 1.5px var(--l),
-    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) bottom right / 1.5px var(--l);
-  background-repeat: no-repeat;
+    radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.6) 100%),
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.3) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(to right, rgb(255 0 60 / 0.035) 0 1px, rgb(0 255 120 / 0.025) 1px 2px, rgb(40 80 255 / 0.035) 2px 3px);
+  box-shadow: inset 0 0 6rem rgb(0 0 0 / 0.5);
+  animation: crt-flicker 0.12s steps(2) infinite;
 }
-[data-theme="dark"] .icon-moon, [data-theme="light"] .icon-sun { display: none; }
-dialog::backdrop { background: rgb(5 8 14 / 0.65); backdrop-filter: blur(4px); }
+[data-crt] .container-page { filter: saturate(1.2) contrast(1.06); }
+[data-crt] .menu-text, [data-crt] .win-title { text-shadow: 2px 2px 0 #000, 0 0 0.4em rgb(140 180 255 / 0.55); }
+@keyframes crt-flicker { 50% { opacity: 0.94; } }
