@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Nam Le's initials in pixel letters on an FF7-style menu window -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1010c8"/><stop offset="1" stop-color="#000048"/></linearGradient></defs>
+  <rect x="1" y="1" width="30" height="30" rx="4" fill="url(#g)" stroke="#e8e8f0" stroke-width="2"/>
+  <path d="M6 9h2v2h-2zM14 9h2v2h-2zM18 9h2v2h-2zM6 11h4v2h-4zM14 11h2v2h-2zM18 11h2v2h-2zM6 13h2v2h-2zM10 13h2v2h-2zM14 13h2v2h-2zM18 13h2v2h-2zM6 15h2v2h-2zM12 15h4v2h-4zM18 15h2v2h-2zM6 17h2v2h-2zM14 17h2v2h-2zM18 17h2v2h-2zM6 19h2v2h-2zM14 19h2v2h-2zM18 19h2v2h-2zM6 21h2v2h-2zM14 21h2v2h-2zM18 21h8v2h-8z" transform="translate(1 1)" fill="#000" opacity=".6"/>
+  <path d="M6 9h2v2h-2zM14 9h2v2h-2zM18 9h2v2h-2zM6 11h4v2h-4zM14 11h2v2h-2zM18 11h2v2h-2zM6 13h2v2h-2zM10 13h2v2h-2zM14 13h2v2h-2zM18 13h2v2h-2zM6 15h2v2h-2zM12 15h4v2h-4zM18 15h2v2h-2zM6 17h2v2h-2zM14 17h2v2h-2zM18 17h2v2h-2zM6 19h2v2h-2zM14 19h2v2h-2zM18 19h2v2h-2zM6 21h2v2h-2zM14 21h2v2h-2zM18 21h8v2h-8z" fill="#fff"/>
+</svg>

@@ -94,6 +94,13 @@ test('the menu links every screen and marks the current one', async ({ page }) =
   }
 });
 
+test('the site has a favicon, and every icon it links exists', async ({ page, request }) => {
+  await page.goto('./');
+  const hrefs = await page.locator('link[rel~="icon"], link[rel="apple-touch-icon"]').evaluateAll(ls => ls.map(l => l.getAttribute('href')));
+  expect(hrefs).toContain('/favicon.ico');
+  for (const href of hrefs) expect((await request.get(`.${href}`)).ok(), href).toBe(true);
+});
+
 test('CV download link resolves to a PDF', async ({ page, request }) => {
   await page.goto('./');
   const href = await page.locator('a[download]').first().getAttribute('href');

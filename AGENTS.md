@@ -20,7 +20,7 @@ The audience is **game studio recruiters and design leads** hiring **technical, 
 | `src/components/` | `Header.astro` (the command menu), `Section.astro` (a screen's title, help and Back windows), `Icon.astro` |
 | `src/layouts/Base.astro` | `<head>`, fonts and the Content-Security-Policy |
 | `src/styles/global.css` | Imports materia-ui into the `components` layer; colours, fonts and shared classes (`.win`, `.btn`, `.label`, `.menu-text`, `.specs`) |
-| `public/` | Copied as-is: CV PDF, project images, `CNAME`, `boot.js` |
+| `public/` | Copied as-is: CV PDF, project images, favicons (`favicon.svg` is the source; `favicon.ico` and `apple-touch-icon.png` are renders of it), `CNAME`, `boot.js` |
 | `tests/site.spec.js` | Playwright tests |
 
 ## Commands
