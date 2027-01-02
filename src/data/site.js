@@ -12,13 +12,6 @@ export const location = 'London, UK';
 // YouTube/Vimeo URL or a video file in public/. Leave empty to hide the showreel.
 export const showreel = '';
 
-// The roles Nam is aiming for, shown on the main menu and the About screen. Each links to its projects.
-export const roles = [
-  ['Technical design', "Six years writing code and tools in test automation and CI/CD: scripting, debugging, pipelines and testing things systematically."],
-  ['Systems design', 'A long-time MMO and JRPG player (Final Fantasy XIV, Destiny 2) with a real interest in how game systems shape player experience.'],
-  ['Level design', 'Designed and built my final-year VR game solo in Unreal Engine 4, from concept through delivery.']
-];
-
 // The facts under the intro: [value, label]
 export const stats = [
   ['First Class', 'BSc Games Design and Development'],

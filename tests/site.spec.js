@@ -32,10 +32,7 @@ test('every screen loads with its title and the menu', async ({ page }) => {
     await expect(page.locator('#site-nav a[href="/projects/"]'), url).toBeAttached();
   }
   await page.goto('./about/');
-  await expect(page.locator('#roles')).toBeVisible();
-  await page.getByRole('tab', { name: 'Skills' }).click();
   await expect(page.locator('#skills')).toBeVisible();
-  await expect(page.locator('#roles')).toBeHidden();
 });
 
 test('the main menu introduces Nam as a game designer', async ({ page }) => {
@@ -194,6 +191,16 @@ test('every screen fits a laptop window without page scrolling', async ({ page, 
       expect(extra, `${url} at ${size.width}x${size.height}`).toBeLessThanOrEqual(0);
     }
   }
+});
+
+test('the header row keeps one height on every screen', async ({ page }) => {
+  const heights = new Set();
+  for (const url of [...screens.filter(u => u !== './'), './projects/vr-game/', './projects/level-blockout/']) {
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    heights.add(await page.locator('#main section > div').first().evaluate(e => e.offsetHeight));
+  }
+  expect([...heights]).toHaveLength(1);
 });
 
 test('no horizontal overflow on common phone widths', async ({ page }) => {

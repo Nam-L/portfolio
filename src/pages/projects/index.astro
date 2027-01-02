@@ -53,7 +53,7 @@ const start = Math.max(0, projects.findIndex(p => p.data.featured));
             {p.goals.length > 0 && <div><h3 class="label">Design goals</h3><ul class="bullets text-sm">{p.goals.slice(0, 2).map(g => <li>{g}</li>)}</ul></div>}
             {specs.length > 0 && <dl class="specs grid-cols-[auto_1fr] border-t border-line pt-3">{specs.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>}
             {p.tags.length > 0 && <ul class="flex flex-wrap gap-1.5">{p.tags.map(t => <li class="tag mako-badge">{t}</li>)}</ul>}
-            <a class="mako-button btn mt-1 ml-6 justify-self-start" href={`/projects/${id}/`}>See the breakdown</a>
+            <a class="mako-button btn mt-1 justify-self-start" href={`/projects/${id}/`}>See the breakdown</a>
           </article>
         );
       })}
