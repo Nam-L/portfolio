@@ -3,12 +3,10 @@
 // hand cursor on the current screen. On phones it folds behind a Menu button in the top bar;
 // on the main menu screen it starts open.
 import Icon from './Icon.astro';
-import { cv, location, roles, status } from '../data/site.js';
-import { slug } from '../lib/slug.js';
+import { cv, location, status } from '../data/site.js';
 const links = [['/projects/', 'Projects'], ['/about/', 'About'], ['/experience/', 'Experience'], ['/contact/', 'Contact']];
 const path = Astro.url.pathname;
-// The main menu and its role-specific versions (/level-design/ and so on) open with the menu showing
-const home = path === '/' || roles.some(([role]) => path === `/${slug(role)}/`);
+const home = path === '/';
 ---
 <header id="nav-bar" class="sticky top-2 z-50 my-2 lg:top-auto lg:col-start-2 lg:row-start-1 lg:my-0 lg:grid lg:content-start lg:gap-3 lg:self-start">
   <div class="mako-window mako-window--compact flex h-14 items-center gap-2 !pl-4">

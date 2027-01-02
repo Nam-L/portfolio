@@ -6,7 +6,7 @@ Instructions for AI coding agents working on this repo. Humans: see [README.md](
 
 Nam Le's game development portfolio, live at [nam-le.dev](https://nam-le.dev). A static [Astro](https://astro.build) 7 site styled with [Tailwind CSS](https://tailwindcss.com) 4 and the CSS half of [materia-ui](https://github.com/bruceblay/materia-ui) (`@bruceblay/materia-ui-css`, FF7-style menu windows), deployed to GitHub Pages.
 
-The audience is **game studio recruiters and design leads** hiring **technical, systems and level designers**. Nam has moved away from programming roles: frame the coding background as the technical side of design (scripting, tooling, debugging, testing), never as a bid for programmer jobs. Projects lead with design thinking (goals, iteration, playtesting, docs) over code. Projects aren't split by role: most are solo, so each one shows every kind of design Nam did on it, and the Projects screen lists them all together. Write every word for them.
+The audience is **game studio recruiters and design leads** hiring **technical, systems and level designers**. The headline is a plain "Game Designer" with the three specialisms under it; switch it to one specialism once Nam's work backs one up. Nam has moved away from programming roles: frame the coding background as the technical side of design (scripting, tooling, debugging, testing), never as a bid for programmer jobs. Projects lead with design thinking (goals, iteration, playtesting, docs) over code. Projects aren't split by role: most are solo, so each one shows every kind of design Nam did on it, and the Projects screen lists them all together. Write every word for them.
 
 ## Layout
 
@@ -15,7 +15,7 @@ The audience is **game studio recruiters and design leads** hiring **technical, 
 | `src/content/projects/*.md` | One Markdown file per project (front matter + write-up) |
 | `src/content.config.js` | The project schema |
 | `src/data/site.js` | All other page text: contact links, the three target `roles`, stats, about, skills, experience, education, showreel |
-| `src/pages/` | One page per menu screen: `index.astro` (main menu, from `components/MainMenu.astro`), `[role].astro` (the role-specific main menus `/technical-design/`, `/systems-design/`, `/level-design/`, one per entry in `roles`), `projects/index.astro` (list + preview), `projects/[id].astro` (a project's breakdown), `about.astro`, `experience.astro`, `contact.astro` |
+| `src/pages/` | One page per menu screen: `index.astro` (main menu), `projects/index.astro` (list + preview), `projects/[id].astro` (a project's breakdown), `about.astro`, `experience.astro`, `contact.astro` |
 | `src/layouts/Screen.astro` | The screen shell: command menu on the right, tabs (`role="tablist"`), arrow-key lists, Escape to go back, footer credits |
 | `src/components/` | `Header.astro` (the command menu), `Section.astro` (a screen's title, help and Back windows), `Icon.astro` |
 | `src/layouts/Base.astro` | `<head>`, fonts and the Content-Security-Policy |

@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { embedUrl } from '../src/lib/video.js';
 
-const screens = ['./', './level-design/', './projects/', './about/', './experience/', './contact/'];
+const screens = ['./', './projects/', './about/', './experience/', './contact/'];
 
 // Fail on any script error or any broken same-origin request (missing image, CSS, PDF...).
 test.beforeEach(async ({ page }) => {
@@ -38,20 +38,12 @@ test('every screen loads with its title and the menu', async ({ page }) => {
   await expect(page.locator('#roles')).toBeHidden();
 });
 
-test('the main menu pitches all three design roles', async ({ page }) => {
+test('the main menu introduces Nam as a game designer', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('main')).toContainText('Technical, Systems & Level Designer');
+  await expect(page).toHaveTitle('Nam Le — Game Designer');
+  await expect(page.locator('main')).toContainText('Game Designer');
+  await expect(page.locator('main')).toContainText('Technical · Systems · Level');
   await expect(page.getByRole('link', { name: 'View my work' })).toHaveAttribute('href', '/projects/');
-});
-
-test('role-specific main menus lead with that role', async ({ page }) => {
-  for (const [path, title] of [['level-design', 'Level Designer'], ['systems-design', 'Systems Designer'], ['technical-design', 'Technical Designer']]) {
-    await page.goto(`./${path}/`);
-    await expect(page.locator('main p').first()).toHaveText(title);
-    await expect(page).toHaveTitle(`Nam Le — ${title}`);
-    // Same projects on every version: solo work covers every role
-    await expect(page.getByRole('link', { name: 'View my work' })).toHaveAttribute('href', '/projects/');
-  }
 });
 
 test('a project breakdown splits into tabs that switch with clicks and arrow keys', async ({ page }) => {

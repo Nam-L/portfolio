@@ -25,16 +25,6 @@ npm install
 npm run dev      # http://localhost:4321, reloads on save
 ```
 
-## Role links
-
-The CV links the plain `nam-le.dev`, which pitches all three roles. For an application that asks for a portfolio link, use the one for that role: it's the same site with that role as the headline and the reason for it under the summary. The projects are the same on every version.
-
-- `nam-le.dev/technical-design/`
-- `nam-le.dev/systems-design/`
-- `nam-le.dev/level-design/`
-
-They're built from `roles` in `src/data/site.js`, so adding or renaming a role there changes them too.
-
 ## Projects
 
 Each project is a Markdown file in `src/content/projects/`. Copy one to add a project and delete one to remove it. The file name is the project's link (`/projects/vr-game/`), `order` sets its place in the list, and the text under the front matter is the overview on its breakdown screen. Only `title` and `summary` are required. The breakdown screen splits into tabs (Overview, Design, Iteration, Docs); a tab only shows when its fields are filled in.
