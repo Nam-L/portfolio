@@ -1,28 +1,17 @@
 ---
 import Screen from '../layouts/Screen.astro';
 import Section from '../components/Section.astro';
-import { about, roles, skills } from '../data/site.js';
+import { about, skills } from '../data/site.js';
 // Each skill group gets a materia colour, like the orbs slotted into FF7 equipment
 const orbs = ['magic', 'summon', 'command', 'independent', 'support'];
 ---
-<Screen title="About — Nam Le" description="About Nam Le: the design roles Nam is aiming for, and the engines, tools and scripting languages Nam works with." back="/">
+<Screen title="About — Nam Le" description="About Nam Le, and the design skills, engines, tools and scripting languages Nam works with." back="/">
   <Section title="About" help="A designer with an engineer's toolkit." back="/"
     class="grid auto-rows-max content-start gap-4 lg:h-full lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[minmax(0,1fr)]">
     <div class="mako-window win grid auto-rows-max content-start gap-4 text-[1.05rem] text-fg-2 lg:overflow-y-auto">{about.map(p => <p>{p}</p>)}</div>
-    <div class="mako-window win flex flex-col gap-4 !pt-2 lg:min-h-0">
-      <div class="mako-tabs-list menu-text -mx-2 !gap-x-7 border-b border-line !px-2 !pb-1.5 !text-[1.3rem]" role="tablist" aria-label="About">
-        <button type="button" role="tab" id="tab-roles" aria-controls="roles" aria-selected="true" class="mako-tabs-tab min-h-11 !pl-6" data-selected>Roles</button>
-        <button type="button" role="tab" id="tab-skills" aria-controls="skills" aria-selected="false" tabindex="-1" class="mako-tabs-tab min-h-11 !pl-6 aria-[selected=false]:text-fg-3">Skills</button>
-      </div>
-      <ul id="roles" role="tabpanel" aria-labelledby="tab-roles" class="grid content-start gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-        {roles.map(([role, why]) => (
-          <li>
-            <h2 class="menu-text !text-[1.5rem] text-accent">{role}</h2>
-            <p class="mt-1 text-fg-2">{why}</p>
-          </li>
-        ))}
-      </ul>
-      <dl id="skills" role="tabpanel" aria-labelledby="tab-skills" class="grid content-start gap-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto" hidden>
+    <div id="skills" class="mako-window win lg:overflow-y-auto">
+      <h2 class="win-title">Skills</h2>
+      <dl class="grid gap-1">
         {Object.entries(skills).map(([group, items], i) => (
           <dt class="label !mb-0">{group}</dt>
           <dd class="mb-3"><ul class="flex flex-wrap gap-x-4 gap-y-1.5">

@@ -32,10 +32,7 @@ test('every screen loads with its title and the menu', async ({ page }) => {
     await expect(page.locator('#site-nav a[href="/projects/"]'), url).toBeAttached();
   }
   await page.goto('./about/');
-  await expect(page.locator('#roles')).toBeVisible();
-  await page.getByRole('tab', { name: 'Skills' }).click();
   await expect(page.locator('#skills')).toBeVisible();
-  await expect(page.locator('#roles')).toBeHidden();
 });
 
 test('the main menu introduces Nam as a game designer', async ({ page }) => {

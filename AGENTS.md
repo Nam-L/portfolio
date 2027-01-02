@@ -14,7 +14,7 @@ The audience is **game studio recruiters and design leads** hiring **technical, 
 | --- | --- |
 | `src/content/projects/*.md` | One Markdown file per project (front matter + write-up) |
 | `src/content.config.js` | The project schema |
-| `src/data/site.js` | All other page text: contact links, the three target `roles`, stats, about, skills, experience, education, showreel |
+| `src/data/site.js` | All other page text: contact links, stats, about, skills, experience, education, showreel |
 | `src/pages/` | One page per menu screen: `index.astro` (main menu), `projects/index.astro` (list + preview), `projects/[id].astro` (a project's breakdown), `about.astro`, `experience.astro`, `contact.astro` |
 | `src/layouts/Screen.astro` | The screen shell: command menu on the right, tabs (`role="tablist"`), arrow-key lists, Escape to go back, footer credits |
 | `src/components/` | `Header.astro` (the command menu), `Section.astro` (a screen's title, help and Back windows), `Icon.astro` |
