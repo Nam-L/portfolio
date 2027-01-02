@@ -2,7 +2,6 @@
 title: Game jam entry
 summary: Placeholder for a game built in a weekend jam.
 order: 5
-discipline: Game jams
 status: Jam build
 year: '2025'
 tags: [Game Jam, Design]

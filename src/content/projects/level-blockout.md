@@ -2,11 +2,10 @@
 title: Level design blockout
 summary: Placeholder for a level taken from paper map to greybox blockout, with the reasoning behind its layout.
 order: 2
-discipline: Level design
 status: Blockout
 year: '2026'
 tags: [Level Design, Blockout]
-role: Level designer
+role: Solo developer
 goals:
   - 'Placeholder: the level''s purpose, e.g. teach the double jump before the first gap that needs it.'
 process:

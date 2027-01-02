@@ -3,7 +3,6 @@ title: Stereoscopic VR game
 summary: Solo-developed stereoscopic VR game in Unreal Engine 4 for Oculus Rift and motion controllers.
 order: 1
 featured: true
-discipline: Level design
 status: University project
 year: '2018'
 tags: [Unreal Engine, VR, Solo]

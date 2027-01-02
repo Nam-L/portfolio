@@ -27,7 +27,7 @@ npm run dev      # http://localhost:4321, reloads on save
 
 ## Role links
 
-The CV links the plain `nam-le.dev`, which pitches all three roles. For an application that asks for a portfolio link, use the one for that role: it's the same site with that role as the headline, its reasons first, and "View my work" opening the Projects screen on that discipline.
+The CV links the plain `nam-le.dev`, which pitches all three roles. For an application that asks for a portfolio link, use the one for that role: it's the same site with that role as the headline and the reason for it under the summary. The projects are the same on every version.
 
 - `nam-le.dev/technical-design/`
 - `nam-le.dev/systems-design/`
@@ -37,7 +37,7 @@ They're built from `roles` in `src/data/site.js`, so adding or renaming a role t
 
 ## Projects
 
-Each project is a Markdown file in `src/content/projects/`. Copy one to add a project and delete one to remove it. The file name is the project's link (`/projects/vr-game/`), `order` sets its place in the list, and the text under the front matter is the overview on its breakdown screen. `discipline` is one of Level design, Systems design, Technical design, Game jams (the list is in `src/content.config.js`); the Projects screen filters by it, and `/projects/#level-design` opens on one. Only `title`, `summary` and `discipline` are required. The breakdown screen splits into tabs (Overview, Design, Iteration, Docs); a tab only shows when its fields are filled in.
+Each project is a Markdown file in `src/content/projects/`. Copy one to add a project and delete one to remove it. The file name is the project's link (`/projects/vr-game/`), `order` sets its place in the list, and the text under the front matter is the overview on its breakdown screen. Only `title` and `summary` are required. The breakdown screen splits into tabs (Overview, Design, Iteration, Docs); a tab only shows when its fields are filled in.
 
 ```md
 ---
@@ -45,7 +45,6 @@ title: My project
 summary: Shown in the list and the preview.
 order: 1
 featured: true                 # the Projects screen opens with this one in the preview
-discipline: Level design
 status: Blockout               # badge in the list and preview: Blockout, Prototype, Jam build, Shipped...
 year: '2025'
 tags: [Unreal Engine, Level Design]

@@ -1,17 +1,15 @@
 ---
 // The main menu's "party" window introducing Nam. With a `focus` role (one of `roles` in
-// src/data/site.js) it's the role-specific version: that role is the headline, its window comes
-// first, and "View my work" opens the Projects screen on that discipline.
+// src/data/site.js) it's the role-specific version: that role is the headline, with its reason
+// under the summary. The projects are the same everywhere: a solo project covers every role.
 import Screen from '../layouts/Screen.astro';
 import Icon from './Icon.astro';
 import { cv, email, github, linkedin, roles, stats } from '../data/site.js';
-import { slug } from '../lib/slug.js';
 const { focus } = Astro.props;
 const socials = [[github, 'github', 'GitHub'], [linkedin, 'linkedin', 'LinkedIn'], [`mailto:${email}`, 'mail', 'Email']];
 const title = focus ? focus.replace(/ design$/, ' Designer') : 'Technical, Systems & Level Designer';
 const open = focus ? `Open to ${focus.toLowerCase()} roles` : 'Open to technical, systems & level design roles';
-const ordered = focus ? [...roles.filter(([r]) => r === focus), ...roles.filter(([r]) => r !== focus)] : roles;
-const work = focus ? `/projects/#${slug(focus)}` : '/projects/';
+const why = focus && roles.find(([r]) => r === focus)[1];
 ---
 <Screen title={`Nam Le — ${title}`} description={`Nam Le: First Class games design graduate with six years of test automation and CI/CD, moving into ${focus ? focus.toLowerCase() : 'technical, systems and level design'}. Projects, experience and CV.`}>
 
@@ -24,8 +22,9 @@ const work = focus ? `/projects/#${slug(focus)}` : '/projects/';
     </div>
     <div class="sm:col-span-2">
       <p class="max-w-2xl text-[1.05rem] text-fg-2">Games Design and Development graduate (First Class) moving into game design, bringing 6+ years of writing code and tools in test automation and CI/CD.</p>
+      {why && <p class="mt-3 max-w-2xl text-fg-2">{why}</p>}
       <div class="mt-6 flex flex-wrap gap-x-8 gap-y-3 pl-6 max-[480px]:[&>*]:flex-1">
-        <a class="mako-button btn" href={work}>View my work</a>
+        <a class="mako-button btn" href="/projects/">View my work</a>
         <a class="mako-button btn" href={cv} download><Icon name="download" class="size-5" />Download CV</a>
       </div>
       <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2">
@@ -34,16 +33,6 @@ const work = focus ? `/projects/#${slug(focus)}` : '/projects/';
         ))}
       </ul>
     </div>
-    <h2 class="sr-only">{focus ? `Why ${focus.toLowerCase()}` : "Roles I'm aiming for"}</h2>
-    <ul class:list={['grid gap-3 border-t border-line pt-4 sm:col-span-2', focus ? 'md:grid-cols-2' : 'md:grid-cols-3']}>
-      {ordered.map(([role, why]) => (
-        <li class:list={[focus === role && 'md:col-span-2']}><a href={`/projects/#${slug(role)}`} class:list={['group block h-full rounded-sm border bg-black/25 p-3 hover:border-accent', focus === role ? 'border-accent/70' : 'border-line']}>
-          {focus && focus !== role && <span class="block text-xs text-fg-3">Also open to</span>}
-          <span class="menu-text block !text-[1.35rem] text-accent group-hover:underline">{role}</span>
-          <span class="mt-1 block text-sm text-fg-2">{why}</span>
-        </a></li>
-      ))}
-    </ul>
     <dl class="grid gap-x-8 gap-y-3 border-t border-line pt-4 max-sm:hidden sm:col-span-2 sm:grid-cols-2">
       {stats.map(([value, label]) => (
         <div class="flex flex-col-reverse justify-end"><dt class="text-sm text-fg-3">{label}</dt><dd class="menu-text !text-[1.5rem] text-gold">{value}</dd></div>

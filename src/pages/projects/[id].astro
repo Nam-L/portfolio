@@ -51,10 +51,7 @@ const facts = [['Role', p.role], ['Team', p.team], ['Length', p.duration], ['Eng
           )}
         </div>
       )}
-      <div class="flex flex-wrap items-center gap-2">
-        {p.status && <span class="tag mako-badge mako-badge--yellow">{p.status}</span>}
-        <span class="label !mb-0">{p.discipline}</span>
-      </div>
+      {p.status && <div><span class="tag mako-badge mako-badge--yellow">{p.status}</span></div>}
       {facts.length > 0 && <dl class="specs grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto_1fr]">{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>}
       {(p.github || p.links.length > 0) && (
         <div class="flex flex-wrap gap-x-8 gap-y-3 border-t border-line pt-4 pl-6">
