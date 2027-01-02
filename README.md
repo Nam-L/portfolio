@@ -32,7 +32,7 @@ Each project is a Markdown file in `src/content/projects/`. Copy one to add a pr
 ```md
 ---
 title: My project
-summary: Shown in the list and the preview.
+summary: Shown in the preview and as the breakdown's help text. Keep it under ~100 characters.
 order: 1
 featured: true                 # the Projects screen opens with this one in the preview
 status: Blockout               # badge in the list and preview: Blockout, Prototype, Jam build, Shipped...

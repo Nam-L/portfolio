@@ -3,8 +3,7 @@
 // It's a vertical tab list (see the tabs script in Screen.astro), so arrow keys move between entries.
 import Screen from '../layouts/Screen.astro';
 import Section from '../components/Section.astro';
-import Icon from '../components/Icon.astro';
-import { cv, experience, education as edu } from '../data/site.js';
+import { experience, education as edu } from '../data/site.js';
 const entries = [
   ...experience.map(job => ({ title: job.role, sub: job.company, dates: job.dates })),
   { title: edu.degree, sub: edu.school, dates: edu.dates }
@@ -13,7 +12,6 @@ const entries = [
 <Screen title="Experience — Nam Le" description="Nam Le's First Class games design degree, and six years writing code and tools in test automation and CI/CD." back="/">
   <Section title="Experience" help="Six years of code and tools in test automation and CI/CD, and a games design degree." back="/"
     class="grid auto-rows-max content-start gap-4 lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:grid-rows-[minmax(0,1fr)]">
-    <a slot="action" class="mako-button btn" href={cv} download><Icon name="download" class="size-5" />Full CV</a>
     <div class="mako-window self-start py-3 !pl-12 lg:max-h-full lg:overflow-y-auto">
       <div class="mako-list grid gap-1" role="tablist" aria-orientation="vertical" aria-label="Experience and education">
         {entries.map((e, i) => (

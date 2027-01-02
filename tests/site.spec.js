@@ -193,6 +193,16 @@ test('every screen fits a laptop window without page scrolling', async ({ page, 
   }
 });
 
+test('the header row keeps one height on every screen', async ({ page }) => {
+  const heights = new Set();
+  for (const url of [...screens.filter(u => u !== './'), './projects/vr-game/', './projects/level-blockout/']) {
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    heights.add(await page.locator('#main section > div').first().evaluate(e => e.offsetHeight));
+  }
+  expect([...heights]).toHaveLength(1);
+});
+
 test('no horizontal overflow on common phone widths', async ({ page }) => {
   for (const width of [320, 360, 390, 768]) {
     await page.setViewportSize({ width, height: 800 });
