@@ -2,7 +2,6 @@
 import Screen from '../layouts/Screen.astro';
 import Section from '../components/Section.astro';
 import { about, roles, skills } from '../data/site.js';
-import { slug } from '../lib/slug.js';
 // Each skill group gets a materia colour, like the orbs slotted into FF7 equipment
 const orbs = ['magic', 'summon', 'command', 'independent', 'support'];
 ---
@@ -20,7 +19,6 @@ const orbs = ['magic', 'summon', 'command', 'independent', 'support'];
           <li>
             <h2 class="menu-text !text-[1.5rem] text-accent">{role}</h2>
             <p class="mt-1 text-fg-2">{why}</p>
-            <a class="mt-1 inline-block text-sm text-accent underline hover:text-accent-strong" href={`/projects/#${slug(role)}`}>{role} projects</a>
           </li>
         ))}
       </ul>

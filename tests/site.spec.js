@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { embedUrl } from '../src/lib/video.js';
 
-const screens = ['./', './level-design/', './projects/', './about/', './experience/', './contact/'];
+const screens = ['./', './projects/', './about/', './experience/', './contact/'];
 
 // Fail on any script error or any broken same-origin request (missing image, CSS, PDF...).
 test.beforeEach(async ({ page }) => {
@@ -38,35 +38,12 @@ test('every screen loads with its title and the menu', async ({ page }) => {
   await expect(page.locator('#roles')).toBeHidden();
 });
 
-test('the main menu leads with the design roles, each linking to its projects', async ({ page }) => {
+test('the main menu introduces Nam as a game designer', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('main')).toContainText('Technical, Systems & Level Designer');
-  for (const role of ['Technical design', 'Systems design', 'Level design']) {
-    await expect(page.locator(`main a[href="/projects/#${role.toLowerCase().replace(' ', '-')}"]`)).toContainText(role);
-  }
-});
-
-test('role-specific main menus lead with that role and link to its projects', async ({ page }) => {
-  for (const [path, title] of [['level-design', 'Level Designer'], ['systems-design', 'Systems Designer'], ['technical-design', 'Technical Designer']]) {
-    await page.goto(`./${path}/`);
-    await expect(page.locator('main p').first()).toHaveText(title);
-    await expect(page).toHaveTitle(`Nam Le — ${title}`);
-    await expect(page.getByRole('link', { name: 'View my work' })).toHaveAttribute('href', `/projects/#${path}`);
-    await expect(page.locator('main a.group').first()).toHaveAttribute('href', `/projects/#${path}`);
-  }
-});
-
-test('discipline filters narrow the project list, and can be linked to', async ({ page }) => {
-  await page.goto('./projects/#level-design');
-  await page.evaluate(() => document.fonts.ready);
-  const visible = page.locator('#project-list li:not([hidden])');
-  await expect(page.locator('.filter-chip[aria-pressed="true"]')).toHaveAttribute('data-filter', 'level-design');
-  const count = await visible.count();
-  expect(count).toBeGreaterThan(0);
-  for (let i = 0; i < count; i++) await expect(visible.nth(i)).toHaveAttribute('data-discipline', 'level-design');
-  await page.locator('.filter-chip[data-filter=""]').click();
-  await expect(visible).toHaveCount(await page.locator('#project-list li').count());
-  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page).toHaveTitle('Nam Le — Game Designer');
+  await expect(page.locator('main')).toContainText('Game Designer');
+  await expect(page.locator('main')).toContainText('Technical · Systems · Level');
+  await expect(page.getByRole('link', { name: 'View my work' })).toHaveAttribute('href', '/projects/');
 });
 
 test('a project breakdown splits into tabs that switch with clicks and arrow keys', async ({ page }) => {

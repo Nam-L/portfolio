@@ -2,11 +2,10 @@
 title: Systems design project
 summary: Placeholder for a system you designed and balanced, such as a progression, crafting or economy system.
 order: 3
-discipline: Systems design
 status: In progress
 year: '2026'
 tags: [Systems Design, Balancing]
-role: Systems designer
+role: Solo developer
 team: Solo
 goals:
   - 'Placeholder: what the system is for, e.g. give players a reason to replay levels without grinding.'

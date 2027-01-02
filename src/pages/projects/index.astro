@@ -1,21 +1,17 @@
 ---
 // Projects screen, like FF7's Item screen: a list on the left, and a preview of the
-// project under the cursor on the right. Choosing one opens its breakdown screen. The row of
-// disciplines on top narrows the list, and /projects/#level-design opens on that discipline.
+// project under the cursor on the right. Choosing one opens its breakdown screen.
 import { getCollection } from 'astro:content';
 import Screen from '../../layouts/Screen.astro';
 import Section from '../../components/Section.astro';
 import { showreel } from '../../data/site.js';
 import { embedUrl } from '../../lib/video.js';
-import { slug } from '../../lib/slug.js';
-import { disciplines } from '../../content.config.js';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const reel = showreel && embedUrl(showreel);
 // The cursor starts on the featured project, or the first one
 const start = Math.max(0, projects.findIndex(p => p.data.featured));
-const filters = [['All', projects.length], ...disciplines.map(d => [d, projects.filter(p => p.data.discipline === d).length]).filter(([, n]) => n)];
 ---
-<Screen title="Projects — Nam Le" description="Nam Le's game design projects: level, systems and technical design, with design goals, iteration and playtesting." back="/">
+<Screen title="Projects — Nam Le" description="Nam Le's game design projects: solo and jam work with design goals, iteration and playtesting." back="/">
   <Section title="Projects" help="Choose a project to see the design goals, my part in it, and how it changed through playtesting." back="/"
     class="grid auto-rows-max content-start gap-4 lg:h-full lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
     <div class="grid auto-rows-max content-start gap-4 lg:min-h-0 lg:overflow-y-auto lg:p-1">
@@ -28,22 +24,13 @@ const filters = [['All', projects.length], ...disciplines.map(d => [d, projects.
           </div>
         </div>
       )}
-      <div id="project-filters" class="mako-window mako-window--compact !py-2 !pl-12" role="group" aria-label="Show projects by design discipline">
-        <ul class="mako-list mako-list--horizontal menu-text !gap-x-11 !gap-y-0 !text-[1.2rem]">
-          {filters.map(([d, n]) => (
-            <li><button type="button" class="filter-chip mako-list-item whitespace-nowrap aria-[pressed=false]:text-fg-3" data-filter={d === 'All' ? '' : slug(d)} aria-pressed={String(d === 'All')} data-selected={d === 'All' ? '' : undefined}>
-              {d === 'Game jams' ? 'Jams' : d.replace(' design', '')}<span class="mako-list-item-qty !ml-1 text-accent">{n}</span>
-            </button></li>
-          ))}
-        </ul>
-      </div>
       <div class="mako-window py-3 !pl-12">
         <ul id="project-list" class="mako-list grid gap-1" data-arrow-nav>
           {projects.map(({ id, data: p }, i) => (
-            <li data-discipline={slug(p.discipline)}><a class="project-item mako-list-item !items-start !py-1.5" href={`/projects/${id}/`} data-id={id} data-selected={i === start ? '' : undefined}>
+            <li><a class="project-item mako-list-item !items-start !py-1.5" href={`/projects/${id}/`} data-id={id} data-selected={i === start ? '' : undefined}>
               <span class="grid min-w-0 gap-1">
                 <span class="menu-text !text-[1.6rem]">{p.title}</span>
-                <span class="font-sans text-sm text-fg-3 [text-shadow:1px_1px_0_#000]">{[p.discipline, p.status, p.year].filter(Boolean).join(' · ')}</span>
+                <span class="font-sans text-sm text-fg-3 [text-shadow:1px_1px_0_#000]">{[p.role, p.status, p.year].filter(Boolean).join(' · ')}</span>
               </span>
             </a></li>
           ))}
@@ -93,18 +80,4 @@ const filters = [['All', projects.length], ...disciplines.map(d => [d, projects.
     item.addEventListener('focus', () => show(item));
   });
 
-  // Discipline filter: hides other projects and moves the cursor to the first one left
-  const chips = document.querySelectorAll('.filter-chip');
-  const filter = name => {
-    const chip = [...chips].find(c => c.dataset.filter === name) ?? chips[0];
-    chips.forEach(c => { c.setAttribute('aria-pressed', String(c === chip)); c.toggleAttribute('data-selected', c === chip); });
-    items.forEach(i => { i.parentElement.hidden = !!chip.dataset.filter && i.parentElement.dataset.discipline !== chip.dataset.filter; });
-    const first = [...items].find(i => !i.parentElement.hidden);
-    if (first) show(first);
-  };
-  chips.forEach(c => c.addEventListener('click', () => {
-    filter(c.dataset.filter);
-    history.replaceState(null, '', c.dataset.filter ? `#${c.dataset.filter}` : location.pathname);
-  }));
-  if (location.hash) filter(location.hash.slice(1));
 </script>
