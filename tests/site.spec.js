@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { embedUrl } from '../src/lib/video.js';
 
-const screens = ['./', './projects/', './about/', './experience/', './contact/'];
+const screens = ['./', './level-design/', './projects/', './about/', './experience/', './contact/'];
 
 // Fail on any script error or any broken same-origin request (missing image, CSS, PDF...).
 test.beforeEach(async ({ page }) => {
@@ -32,7 +32,55 @@ test('every screen loads with its title and the menu', async ({ page }) => {
     await expect(page.locator('#site-nav a[href="/projects/"]'), url).toBeAttached();
   }
   await page.goto('./about/');
+  await expect(page.locator('#roles')).toBeVisible();
+  await page.getByRole('tab', { name: 'Skills' }).click();
   await expect(page.locator('#skills')).toBeVisible();
+  await expect(page.locator('#roles')).toBeHidden();
+});
+
+test('the main menu leads with the design roles, each linking to its projects', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('main')).toContainText('Technical, Systems & Level Designer');
+  for (const role of ['Technical design', 'Systems design', 'Level design']) {
+    await expect(page.locator(`main a[href="/projects/#${role.toLowerCase().replace(' ', '-')}"]`)).toContainText(role);
+  }
+});
+
+test('role-specific main menus lead with that role and link to its projects', async ({ page }) => {
+  for (const [path, title] of [['level-design', 'Level Designer'], ['systems-design', 'Systems Designer'], ['technical-design', 'Technical Designer']]) {
+    await page.goto(`./${path}/`);
+    await expect(page.locator('main p').first()).toHaveText(title);
+    await expect(page).toHaveTitle(`Nam Le — ${title}`);
+    await expect(page.getByRole('link', { name: 'View my work' })).toHaveAttribute('href', `/projects/#${path}`);
+    await expect(page.locator('main a.group').first()).toHaveAttribute('href', `/projects/#${path}`);
+  }
+});
+
+test('discipline filters narrow the project list, and can be linked to', async ({ page }) => {
+  await page.goto('./projects/#level-design');
+  await page.evaluate(() => document.fonts.ready);
+  const visible = page.locator('#project-list li:not([hidden])');
+  await expect(page.locator('.filter-chip[aria-pressed="true"]')).toHaveAttribute('data-filter', 'level-design');
+  const count = await visible.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) await expect(visible.nth(i)).toHaveAttribute('data-discipline', 'level-design');
+  await page.locator('.filter-chip[data-filter=""]').click();
+  await expect(visible).toHaveCount(await page.locator('#project-list li').count());
+  await expect(page).toHaveURL(/\/projects\/$/);
+});
+
+test('a project breakdown splits into tabs that switch with clicks and arrow keys', async ({ page }) => {
+  await page.goto('./projects/vr-game/');
+  const tabs = page.locator('[role="tablist"] [role="tab"]');
+  expect(await tabs.count()).toBeGreaterThan(1);
+  await expect(page.locator('#panel-overview')).toBeVisible();
+  await page.getByRole('tab', { name: 'Design' }).click();
+  await expect(page.locator('#panel-design')).toBeVisible();
+  await expect(page.locator('#panel-design')).toContainText('Design goals');
+  await expect(page.locator('#panel-overview')).toBeHidden();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Iteration' })).toBeFocused();
+  await expect(page.locator('#panel-process')).toBeVisible();
 });
 
 test('the menu links every screen and marks the current one', async ({ page }) => {
@@ -44,6 +92,13 @@ test('the menu links every screen and marks the current one', async ({ page }) =
     await expect(page.locator(`#site-nav a[href="${href}"]`)).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#site-nav [aria-current]')).toHaveCount(1);
   }
+});
+
+test('the site has a favicon, and every icon it links exists', async ({ page, request }) => {
+  await page.goto('./');
+  const hrefs = await page.locator('link[rel~="icon"], link[rel="apple-touch-icon"]').evaluateAll(ls => ls.map(l => l.getAttribute('href')));
+  expect(hrefs).toContain('/favicon.ico');
+  for (const href of hrefs) expect((await request.get(`.${href}`)).ok(), href).toBe(true);
 });
 
 test('CV download link resolves to a PDF', async ({ page, request }) => {
@@ -252,6 +307,8 @@ test('CRT filter toggles and is remembered across screens', async ({ page }) => 
   await page.goto('./projects/');
   await expect(html).toHaveAttribute('data-crt', '');
   await expect(page.locator('#crt-state')).toHaveText('On');
+  // The menu font swapping in moves the list, so let it load before aiming the click
+  await page.evaluate(() => document.fonts.ready);
   // The overlay must not swallow clicks
   await page.locator('.project-item').first().click();
   await expect(page).toHaveURL(/\/projects\/.+\/$/);

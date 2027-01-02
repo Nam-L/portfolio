@@ -1,6 +1,6 @@
 ---
 // Experience screen: a list of jobs and the degree on the left, the one under the cursor on the right.
-// It's a vertical tab list, so arrow keys move between entries.
+// It's a vertical tab list (see the tabs script in Screen.astro), so arrow keys move between entries.
 import Screen from '../layouts/Screen.astro';
 import Section from '../components/Section.astro';
 import Icon from '../components/Icon.astro';
@@ -10,12 +10,12 @@ const entries = [
   { title: edu.degree, sub: edu.school, dates: edu.dates }
 ];
 ---
-<Screen title="Experience — Nam Le" description="Nam Le's work experience in test automation and CI/CD, and a First Class games design degree." back="/">
-  <Section title="Experience" help="Where I've worked and studied. The full CV has the details." back="/"
+<Screen title="Experience — Nam Le" description="Nam Le's First Class games design degree, and six years writing code and tools in test automation and CI/CD." back="/">
+  <Section title="Experience" help="Six years of code and tools in test automation and CI/CD, and a games design degree." back="/"
     class="grid auto-rows-max content-start gap-4 lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:grid-rows-[minmax(0,1fr)]">
     <a slot="action" class="mako-button btn" href={cv} download><Icon name="download" class="size-5" />Full CV</a>
     <div class="mako-window self-start py-3 !pl-12 lg:max-h-full lg:overflow-y-auto">
-      <div class="mako-list grid gap-1" role="tablist" aria-orientation="vertical" aria-label="Experience and education" data-arrow-nav>
+      <div class="mako-list grid gap-1" role="tablist" aria-orientation="vertical" aria-label="Experience and education">
         {entries.map((e, i) => (
           <button type="button" role="tab" id={`tab-${i}`} aria-controls={`entry-${i}`} aria-selected={String(i === 0)} tabindex={i === 0 ? 0 : -1}
             class="xp-tab mako-list-item !items-start !py-1.5" data-selected={i === 0 ? '' : undefined}>
@@ -48,21 +48,8 @@ const entries = [
 </Screen>
 
 <script>
-  // Moving the cursor onto an entry (click or arrow keys) shows it
-  const tabs = [...document.querySelectorAll('.xp-tab')];
-  const select = tab => tabs.forEach(t => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-    t.toggleAttribute('data-selected', on);
-    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-  });
-  tabs.forEach(t => {
-    t.addEventListener('click', () => {
-      select(t);
-      // On phones the entry is below the list: bring it into view
-      if (matchMedia('(width < 56.25rem)').matches) document.getElementById(t.getAttribute('aria-controls')).scrollIntoView({ block: 'start' });
-    });
-    t.addEventListener('focus', () => select(t));
-  });
+  // On phones the entry is below the list: bring it into view when one is tapped
+  document.querySelectorAll('.xp-tab').forEach(t => t.addEventListener('click', () => {
+    if (matchMedia('(width < 56.25rem)').matches) document.getElementById(t.getAttribute('aria-controls')).scrollIntoView({ block: 'start' });
+  }));
 </script>

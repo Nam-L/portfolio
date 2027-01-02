@@ -12,24 +12,31 @@ export const location = 'London, UK';
 // YouTube/Vimeo URL or a video file in public/. Leave empty to hide the showreel.
 export const showreel = '';
 
-// The strip of facts under the intro: [value, label]
+// The roles Nam is aiming for, shown on the main menu and the About screen. Each links to its projects.
+export const roles = [
+  ['Technical design', "Six years writing code and tools in test automation and CI/CD: scripting, debugging, pipelines and testing things systematically."],
+  ['Systems design', 'A long-time MMO and JRPG player (Final Fantasy XIV, Destiny 2) with a real interest in how game systems shape player experience.'],
+  ['Level design', 'Designed and built my final-year VR game solo in Unreal Engine 4, from concept through delivery.']
+];
+
+// The facts under the intro: [value, label]
 export const stats = [
-  ['6+ years', 'Writing code in test automation and CI/CD'],
   ['First Class', 'BSc Games Design and Development'],
+  ['6+ years', 'Writing code and tools in test automation and CI/CD'],
   ['Unreal Engine 4', 'Solo VR final project'],
   ['London', 'Open to relocation']
 ];
 
 export const about = [
-  "I have a First Class Honours degree in Games Design and Development and more than six years of professional experience writing code as a software developer in test, building automation suites and CI/CD pipelines. I'm passionate about games and systems programming, and I bring a strong foundation in engineering discipline: delivery pipelines, code quality and collaborative development.",
-  "I'm now pursuing a move into the games industry as a gameplay or systems programmer, and I'm learning C++ to get there.",
-  "Outside work I play a lot of JRPGs, MMOs, rhythm games and retro games. I'm an active Final Fantasy XIV and Destiny 2 player with a real interest in game systems design and player experience. I also run a self-hosted homelab of containerised services in Docker."
+  "I have a First Class Honours degree in Games Design and Development. My final-year project was a stereoscopic VR game I designed and built solo in Unreal Engine 4, from concept through delivery.",
+  "Since then I've spent more than six years writing code as a software developer in test, building automation suites and CI/CD pipelines. That's given me the technical side of design: scripting, tooling, debugging and testing things systematically. Now I'm moving into game design itself, as a technical, systems or level designer.",
+  "Outside work I play a lot of JRPGs, MMOs, rhythm games and retro games. I'm an active Final Fantasy XIV and Destiny 2 player with a real interest in how game systems shape player experience. I also run a self-hosted homelab of containerised services in Docker."
 ];
 
 export const skills = {
-  Languages: ['C#', 'Python', 'TypeScript', 'JavaScript', 'Java', 'Bash', 'SQL', 'C++ (learning)'],
-  'Game development': ['Unreal Engine 4', 'VR development', 'Game systems design', 'Game engine architecture'],
-  'Tools & pipelines': ['Git', 'GitHub Actions', 'CircleCI', 'Docker', 'AWS', 'Code review'],
+  Design: ['Game systems design', 'Level design', 'Player experience', 'UX design', 'VR development'],
+  'Engines & tools': ['Unreal Engine 4', 'Git', 'GitHub Actions', 'CircleCI', 'Docker', 'AWS'],
+  Scripting: ['C#', 'Python', 'TypeScript', 'JavaScript', 'Java', 'Bash', 'SQL'],
   Systems: ['Unix/Linux', 'Networking', 'Storage', 'Self-hosted services']
 };
 
