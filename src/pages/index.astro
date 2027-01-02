@@ -1,47 +1,9 @@
 ---
-// Main menu screen: the "party" window introducing Nam, beside the command menu
-import Screen from '../layouts/Screen.astro';
-import Icon from '../components/Icon.astro';
-import { cv, email, github, linkedin, roles, stats } from '../data/site.js';
-import { slug } from '../lib/slug.js';
-const socials = [[github, 'github', 'GitHub'], [linkedin, 'linkedin', 'LinkedIn'], [`mailto:${email}`, 'mail', 'Email']];
+// Main menu screen: the broad version, for the plain nam-le.dev link on the CV.
+// Role-specific versions (/level-design/ and so on) are built by [role].astro.
+import MainMenu from '../components/MainMenu.astro';
 ---
-<Screen title="Nam Le — Technical, Systems & Level Designer" description="Nam Le: First Class games design graduate with six years of test automation and CI/CD, moving into technical, systems and level design. Projects, experience and CV.">
-  <div class="mako-window win grid auto-rows-max content-start gap-x-6 gap-y-5 sm:grid-cols-[auto_1fr] lg:max-h-full lg:overflow-y-auto">
-    <div class="mako-portrait max-sm:hidden" aria-hidden="true"><span class="menu-text !text-[2.6rem] text-accent">NL</span></div>
-    <div class="min-w-0">
-      <h1 class="menu-text !text-[clamp(2.8rem,8vw,4.2rem)]">Nam Le</h1>
-      <p class="menu-text mt-2 !text-[clamp(1.4rem,3.5vw,1.8rem)] text-accent">Technical, Systems &amp; Level Designer</p>
-      <p class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-live"><span class="size-2 shrink-0 rounded-full bg-live" aria-hidden="true"></span>Open to technical, systems &amp; level design roles</p>
-    </div>
-    <div class="sm:col-span-2">
-      <p class="max-w-2xl text-[1.05rem] text-fg-2">Games Design and Development graduate (First Class) moving into game design, bringing 6+ years of writing code and tools in test automation and CI/CD.</p>
-      <div class="mt-6 flex flex-wrap gap-x-8 gap-y-3 pl-6 max-[480px]:[&>*]:flex-1">
-        <a class="mako-button btn" href="/projects/">View my work</a>
-        <a class="mako-button btn" href={cv} download><Icon name="download" class="size-5" />Download CV</a>
-      </div>
-      <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-        {socials.map(([href, icon, label]) => (
-          <li><a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener" class="inline-flex items-center gap-2 font-medium text-fg-2 hover:text-accent"><Icon name={icon} />{label}</a></li>
-        ))}
-      </ul>
-    </div>
-    <h2 class="sr-only">Roles I'm aiming for</h2>
-    <ul class="grid gap-3 border-t border-line pt-4 sm:col-span-2 md:grid-cols-3">
-      {roles.map(([role, why]) => (
-        <li><a href={`/projects/#${slug(role)}`} class="group block h-full rounded-sm border border-line bg-black/25 p-3 hover:border-accent">
-          <span class="menu-text block !text-[1.35rem] text-accent group-hover:underline">{role}</span>
-          <span class="mt-1 block text-sm text-fg-2">{why}</span>
-        </a></li>
-      ))}
-    </ul>
-    <dl class="grid gap-x-8 gap-y-3 border-t border-line pt-4 max-sm:hidden sm:col-span-2 sm:grid-cols-2">
-      {stats.map(([value, label]) => (
-        <div class="flex flex-col-reverse justify-end"><dt class="text-sm text-fg-3">{label}</dt><dd class="menu-text !text-[1.5rem] text-gold">{value}</dd></div>
-      ))}
-    </dl>
-  </div>
-</Screen>
+<MainMenu />
 
 <script>
   // Links from the single-page version of the site (/#projects, /#project/vr-game) still land on the right screen

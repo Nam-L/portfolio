@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { embedUrl } from '../src/lib/video.js';
 
-const screens = ['./', './projects/', './about/', './experience/', './contact/'];
+const screens = ['./', './level-design/', './projects/', './about/', './experience/', './contact/'];
 
 // Fail on any script error or any broken same-origin request (missing image, CSS, PDF...).
 test.beforeEach(async ({ page }) => {
@@ -43,6 +43,16 @@ test('the main menu leads with the design roles, each linking to its projects', 
   await expect(page.locator('main')).toContainText('Technical, Systems & Level Designer');
   for (const role of ['Technical design', 'Systems design', 'Level design']) {
     await expect(page.locator(`main a[href="/projects/#${role.toLowerCase().replace(' ', '-')}"]`)).toContainText(role);
+  }
+});
+
+test('role-specific main menus lead with that role and link to its projects', async ({ page }) => {
+  for (const [path, title] of [['level-design', 'Level Designer'], ['systems-design', 'Systems Designer'], ['technical-design', 'Technical Designer']]) {
+    await page.goto(`./${path}/`);
+    await expect(page.locator('main p').first()).toHaveText(title);
+    await expect(page).toHaveTitle(`Nam Le — ${title}`);
+    await expect(page.getByRole('link', { name: 'View my work' })).toHaveAttribute('href', `/projects/#${path}`);
+    await expect(page.locator('main a.group').first()).toHaveAttribute('href', `/projects/#${path}`);
   }
 });
 
