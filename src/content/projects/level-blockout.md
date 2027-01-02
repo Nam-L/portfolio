@@ -1,6 +1,6 @@
 ---
 title: Level design blockout
-summary: Placeholder for a level taken from paper map to greybox blockout, with the reasoning behind its layout.
+summary: Placeholder for a level taken from paper map to greybox blockout.
 order: 2
 status: Blockout
 year: '2026'
